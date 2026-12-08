@@ -19,8 +19,8 @@ export function createRamps() {
     list: [kelp, loop, skill],
     kelp, loop, skill,
     entries: [
-      mouth(kelp, 18, 42),
-      mouth(loop, 18, 36),
+      mouth(kelp, 22, 46),
+      mouth(loop, 16, 44),
     ],
   };
 }

@@ -97,39 +97,39 @@ export function drawOverlays(ctx, game) {
 
 function drawTitle(ctx, game) {
   const x = 470;
-  const y = 468;
+  const y = 538;
   const w = 360;
-  const h = 268;
-  plate(ctx, x, y, w, h, 0.82);
+  const h = 224;
+  plate(ctx, x, y, w, h, 0.88);
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = COLOR.cyan;
   ctx.shadowColor = COLOR.cyan;
   ctx.shadowBlur = 16;
   ctx.font = `900 22px ${FONT_BLACK}`;
-  ctx.fillText('LANTERNFISH', x + w / 2, y + 32);
+  ctx.fillText('LANTERNFISH', x + w / 2, y + 24);
   ctx.fillStyle = COLOR.amber;
   ctx.shadowColor = COLOR.amber;
-  ctx.font = `900 42px ${FONT_BLACK}`;
-  ctx.fillText('TRENCH', x + w / 2, y + 72);
+  ctx.font = `900 40px ${FONT_BLACK}`;
+  ctx.fillText('TRENCH', x + w / 2, y + 66);
   ctx.shadowBlur = 0;
   ctx.font = `700 14px ${FONT}`;
   ctx.fillStyle = COLOR.white;
-  ctx.fillText('CLICK OR PRESS ENTER TO DIVE', x + w / 2, y + 96);
+  ctx.fillText('CLICK OR PRESS ENTER TO DIVE', x + w / 2, y + 88);
   ctx.font = `900 13px ${FONT_BLACK}`;
   ctx.fillStyle = COLOR.teal;
-  ctx.fillText('HIGH SCORES', x + w / 2, y + 122);
+  ctx.fillText('HIGH SCORES', x + w / 2, y + 108);
   ctx.font = `700 15px ${FONT}`;
   const list = game.highScores.slice(0, 4);
   for (let i = 0; i < list.length; i++) {
     const row = list[i];
     ctx.fillStyle = i === 0 ? COLOR.amber : 'rgba(230,245,250,0.92)';
-    ctx.fillText(`${i + 1}   ${row.name}    ${formatScore(row.score)}`, x + w / 2, y + 146 + i * 18);
+    ctx.fillText(`${i + 1}   ${row.name}    ${formatScore(row.score)}`, x + w / 2, y + 126 + i * 16);
   }
   ctx.font = `700 13px ${FONT}`;
   ctx.fillStyle = 'rgba(210, 240, 245, 0.92)';
-  ctx.fillText('Z / LEFT  left flipper     / / RIGHT  right', x + w / 2, y + 228);
-  ctx.fillText('SPACE plunge    P pause    V camera', x + w / 2, y + 248);
+  ctx.fillText('Z / LEFT  left flipper     / / RIGHT  right', x + w / 2, y + 194);
+  ctx.fillText('SPACE plunge    P pause    V camera', x + w / 2, y + 210);
   ctx.restore();
 }
 

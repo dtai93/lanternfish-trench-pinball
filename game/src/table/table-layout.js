@@ -66,20 +66,19 @@ export const ANGLER_SPEC = [
 ];
 
 /**
- * Kelp climbs from a left-centre mouth, hugs the left wall and the top-left
- * arch, then a wire habitrail (after the crest) feeds the left inlane.
- * Leviathan climbs the right wall over the top-right arch, then a wire
- * habitrail feeds the right inlane. Both stay off the centre toys.
- * Crest is point index 7. The painted mouth is about 46 units wide.
+ * Each mouth sits on a real flipper lane, then the climb hooks to the wall.
+ * After the crest (point index 7) a wire habitrail runs along that wall and
+ * ends in open water, clear of the EXTRA BALL and SHOOT AGAIN inserts.
+ * The painted mouth is about 46 units wide.
  */
 export const KELP_PTS = [
-  [156, 500], [132, 430], [104, 350], [80, 270], [78, 200], [104, 140], [142, 96], [176, 80],
-  [150, 118], [126, 190], [136, 280], [164, 370], [192, 460], [198, 540], [180, 604],
+  [220, 520], [196, 455], [150, 370], [100, 290], [78, 210], [100, 145], [140, 100], [176, 82],
+  [120, 130], [64, 210], [52, 310], [70, 410], [96, 505],
 ];
 
 export const LOOP_PTS = [
-  [372, 525], [404, 460], [430, 380], [438, 300], [422, 220], [392, 165], [356, 128], [332, 104],
-  [358, 148], [384, 220], [392, 310], [370, 410], [348, 500], [332, 575], [324, 608],
+  [308, 545], [348, 490], [400, 410], [432, 330], [430, 250], [400, 175], [360, 125], [332, 104],
+  [370, 150], [415, 230], [436, 320], [444, 400], [418, 470], [386, 528],
 ];
 
 export const RAMP_CREST = 7;
@@ -112,8 +111,8 @@ export const SEGMENTS = [
   seg(202, 96, 202, 152, 'wood', 4, 'guide'),
   seg(272, 96, 272, 152, 'wood', 4, 'guide'),
   seg(338, 100, 338, 156, 'wood', 4, 'guide'),
-  seg(204, 548, 178, 478, 'metal', 4, 'scoop'),
-  seg(330, 568, 358, 508, 'metal', 4, 'scoop'),
+  seg(168, 560, 128, 470, 'metal', 4, 'scoop'),
+  seg(392, 575, 448, 490, 'metal', 4, 'scoop'),
   seg(70, 608, 82, 786, 'wood', 5, 'guide'),
   seg(430, 608, 418, 786, 'wood', 5, 'guide'),
   seg(L[0][0], L[0][1], L[2][0], L[2][1], 'rubber', 7, 'sling-l'),
@@ -144,7 +143,7 @@ export const POSTS = [
 export const INSERTS = [
   { id: 'wreck', x: 236, y: 390, label: 'WRECK', kind: 'arrow', r: 11, rot: -0.6, cap: 'above' },
   { id: 'angler', x: 308, y: 348, label: 'ANGLER', kind: 'arrow', r: 11, rot: 0.35, cap: 'above' },
-  { id: 'pearl', x: 292, y: 572, label: 'PEARL', kind: 'arrow', r: 11, rot: -1.7, cap: 'above' },
+  { id: 'pearl', x: 214, y: 548, label: 'PEARL', kind: 'arrow', r: 11, rot: -0.9, cap: 'above' },
   { id: 'd', x: 168, y: 142, label: 'D', kind: 'round', r: 14 },
   { id: 'i', x: 236, y: 134, label: 'I', kind: 'round', r: 14 },
   { id: 'v', x: 304, y: 142, label: 'V', kind: 'round', r: 14 },

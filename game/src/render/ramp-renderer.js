@@ -10,10 +10,10 @@ const DECK = 20;
 export function drawRamps(ctx, ramps, lamps, time) {
   const values = (lamps && lamps.values) || {};
   drawOne(ctx, ramps.kelp, !!lamps.kelp, COLOR.teal, time, 'KELP RAMP', values.kelp || '', {
-    x: 78, y: 464, stack: true,
+    x: 132, y: 462, stack: true,
   });
   drawOne(ctx, ramps.loop, !!lamps.loop, COLOR.magenta, time, 'LEVIATHAN LOOP', values.loop || '', {
-    x: 404, y: 558, stack: false,
+    x: 412, y: 496, stack: true,
   });
 }
 

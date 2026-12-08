@@ -147,7 +147,7 @@ function finalizeRamps(game, world) {
   putOnRamp(world, world.ramps.kelp, 100, 480, 'kelp', ball);
   game.popups.length = 0;
   game.popups.push({
-    x: 250, y: 640, text: 'KELP RAMP\n+60,000', life: 9, age: 0, size: 22, color: '#ffb547',
+    x: 248, y: 698, text: 'KELP RAMP\n+60,000', life: 9, age: 0, size: 20, color: '#ffb547',
   });
 }
 
@@ -306,7 +306,8 @@ export function runProbe(game, world) {
   else notes.push(`ok flipper y=${flip.y.toFixed(1)} x=${flip.x.toFixed(1)}`);
 
   world.clearBalls();
-  const kelpIn = feed(world, world.ramps.entries[0]);
+  const kelpGate = world.ramps.entries[0];
+  const kelpIn = world.addBall(kelpGate.x - 8, kelpGate.y + 78, kelpGate.nx * 260, -880);
   let entered = false;
   for (let i = 0; i < 200; i++) {
     world.step(1 / 240, controls);
