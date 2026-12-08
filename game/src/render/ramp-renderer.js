@@ -20,12 +20,19 @@ function drawOne(ctx, ramp, width, lit, color, time, shadowX, shadowY) {
   ctx.save();
   traceRibbon(ctx, path, width);
   const g = ctx.createLinearGradient(0, 0, 0, 800);
-  g.addColorStop(0, rgba(color, lit ? 0.42 : 0.16));
-  g.addColorStop(1, rgba(COLOR.cyan, lit ? 0.22 : 0.08));
+  g.addColorStop(0, rgba(color, lit ? 0.78 : 0.4));
+  g.addColorStop(1, rgba(color, lit ? 0.34 : 0.16));
   ctx.fillStyle = g;
   ctx.fill();
   ctx.lineWidth = 3.5;
   ctx.strokeStyle = rgba(color, lit ? 0.95 : 0.45);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  traceRibbon(ctx, path, width * 0.45);
   ctx.stroke();
   ctx.restore();
 
@@ -53,13 +60,17 @@ function drawOne(ctx, ramp, width, lit, color, time, shadowX, shadowY) {
   const name = ramp.id === 'kelp' ? 'KELP RAMP' : 'LEVIATHAN';
   const p = samplePath(path, 8);
   ctx.save();
-  ctx.font = '900 12px "Arial Black","Trebuchet MS",Impact,sans-serif';
+  ctx.font = '900 15px "Arial Black","Trebuchet MS",Impact,sans-serif';
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const lx = p.x + (ramp.id === 'kelp' ? 34 : 30);
+  const ly = p.y + (ramp.id === 'kelp' ? 24 : -18);
+  const tw = ctx.measureText(name).width;
+  ctx.fillStyle = 'rgba(4, 8, 18, 0.82)';
+  ctx.fillRect(lx - tw / 2 - 6, ly - 12, tw + 12, 22);
   ctx.lineWidth = 3;
   ctx.strokeStyle = 'rgba(4,8,18,0.92)';
   ctx.fillStyle = color;
-  const lx = p.x + (ramp.id === 'kelp' ? 28 : 26);
-  const ly = p.y + (ramp.id === 'kelp' ? 22 : -16);
   ctx.strokeText(name, lx, ly);
   ctx.fillText(name, lx, ly);
   ctx.restore();

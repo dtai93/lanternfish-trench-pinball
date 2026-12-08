@@ -2,7 +2,7 @@
 
 export const VIEW_W = 1280;
 export const VIEW_H = 800;
-export const TABLE_X = 380;
+export const TABLE_X = 392;
 export const TABLE_W = 520;
 export const TABLE_H = 800;
 
@@ -45,11 +45,11 @@ export const COLOR = {
 };
 
 export const ZONES = [
-  { name: 'Sunlit', depth: 0, tint: '#2ef0e0' },
-  { name: 'Twilight', depth: 1000, tint: '#3d8cff' },
-  { name: 'Midnight', depth: 3000, tint: '#7d5cff' },
-  { name: 'Abyssal', depth: 6000, tint: '#e040ff' },
-  { name: 'Hadal', depth: 11000, tint: '#ff2a3a' },
+  { name: 'Sunlit', depth: 0, tint: '#3dffc2' },
+  { name: 'Twilight', depth: 1000, tint: '#2a74ff' },
+  { name: 'Midnight', depth: 3000, tint: '#5a3ee0' },
+  { name: 'Abyssal', depth: 6000, tint: '#e028ea' },
+  { name: 'Hadal', depth: 11000, tint: '#ff2436' },
 ];
 
 export const MISSIONS = [

@@ -5,6 +5,7 @@ import { formatScore } from '../rules/scoring.js';
 import { rgba } from './lamps.js';
 
 export function drawBanner(ctx, game) {
+  if (game.callout && game.callout.age < game.callout.life) return;
   if (!game.banner || (game.bannerT <= 0 && !game.multiball && !game.hadal)) return;
   const parts = String(game.banner).split(' — ');
   const y = 86;
@@ -28,6 +29,54 @@ export function drawBanner(ctx, game) {
     ctx.font = `900 18px ${FONT_BLACK}`;
     ctx.fillText(parts[1], 260, y + 24);
   }
+  ctx.restore();
+}
+
+/** Big award over the upper playfield. A still frame holds the pop at full size. */
+export function drawJackpot(ctx, game) {
+  const call = game.callout;
+  if (!call || call.age >= call.life) return;
+  const left = 1 - call.age / call.life;
+  const pop = Math.min(1, call.age / 0.12);
+  const word = call.word || 'JACKPOT!';
+  const value = formatScore(call.value || 0);
+  ctx.save();
+  ctx.translate(260, 58);
+  ctx.scale(0.84 + 0.16 * pop, 0.84 + 0.16 * pop);
+  ctx.globalAlpha = Math.max(0, Math.min(1, left * 1.35));
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  let size = 60;
+  ctx.font = `900 ${size}px ${FONT_BLACK}`;
+  while (size > 40 && ctx.measureText(word).width > 470) {
+    size -= 4;
+    ctx.font = `900 ${size}px ${FONT_BLACK}`;
+  }
+  const wordW = ctx.measureText(word).width;
+  ctx.font = `900 32px ${FONT_BLACK}`;
+  const valueW = ctx.measureText(value).width;
+  const plateW = Math.max(wordW, valueW) + 48;
+  const plateH = size + 46;
+  roundRect(ctx, -plateW / 2, -plateH / 2, plateW, plateH, 14);
+  ctx.fillStyle = 'rgba(8, 6, 4, 0.82)';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = COLOR.amber;
+  ctx.stroke();
+  ctx.font = `900 ${size}px ${FONT_BLACK}`;
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = '#3a1c04';
+  ctx.shadowColor = '#ffb547';
+  ctx.shadowBlur = 22;
+  ctx.strokeText(word, 0, -8);
+  ctx.fillStyle = '#ffe08a';
+  ctx.fillText(word, 0, -8);
+  ctx.shadowBlur = 10;
+  ctx.font = `900 32px ${FONT_BLACK}`;
+  ctx.lineWidth = 5;
+  ctx.strokeText(value, 0, size * 0.42);
+  ctx.fillStyle = '#fff6df';
+  ctx.fillText(value, 0, size * 0.42);
   ctx.restore();
 }
 
@@ -61,8 +110,8 @@ function drawTitle(ctx, game) {
   ctx.fillText('LANTERNFISH', x + w / 2, y + 32);
   ctx.fillStyle = COLOR.amber;
   ctx.shadowColor = COLOR.amber;
-  ctx.font = `900 36px ${FONT_BLACK}`;
-  ctx.fillText('TRENCH', x + w / 2, y + 70);
+  ctx.font = `900 42px ${FONT_BLACK}`;
+  ctx.fillText('TRENCH', x + w / 2, y + 72);
   ctx.shadowBlur = 0;
   ctx.font = `700 14px ${FONT}`;
   ctx.fillStyle = COLOR.white;
@@ -109,14 +158,14 @@ function drawGameOver(ctx, game) {
   ctx.fillStyle = COLOR.danger;
   ctx.shadowColor = COLOR.danger;
   ctx.shadowBlur = 12;
-  ctx.font = `900 32px ${FONT_BLACK}`;
-  ctx.fillText('GAME OVER', cx, y + 40);
+  ctx.font = `900 40px ${FONT_BLACK}`;
+  ctx.fillText('GAME OVER', cx, y + 46);
   ctx.shadowBlur = 0;
   ctx.fillStyle = COLOR.amber;
   ctx.font = `900 28px ${FONT_BLACK}`;
-  ctx.fillText(formatScore(game.score), cx, y + 74);
+  ctx.fillText(formatScore(game.score), cx, y + 86);
   const bonus = game.endBonus;
-  if (bonus) drawBonusLines(ctx, cx, y + 100, bonus, 22);
+  if (bonus) drawBonusLines(ctx, cx, y + 116, bonus, 22);
   if (game.mode === 'initials') {
     ctx.font = `900 14px ${FONT_BLACK}`;
     ctx.fillStyle = COLOR.teal;

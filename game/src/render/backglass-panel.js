@@ -1,102 +1,91 @@
-/** Left backglass: logo, lanternfish, DMD, ball status, and the depth gauge. */
+/** Left backglass: hero painting, dot-matrix score, mode chips, and the depth gauge. */
 import { COLOR, FONT, FONT_BLACK, ZONES } from '../config.js';
 import { roundRect } from '../core/vector.js';
 import { formatScore } from '../rules/scoring.js';
-import { drawDmd } from './dmd-display.js';
-import { glow, rgba } from './lamps.js';
-import { drawLanternfish, drawLeviathan } from './playfield-art.js';
+import { drawDmd, modeChips, toBeatLine } from './dmd-display.js';
+import { drawHero } from './hero-art.js';
+import { rgba } from './lamps.js';
 
 export function drawBackglass(ctx, game) {
-  glass(ctx, 12, 12, 356, 776);
+  glass(ctx, 6, 8, 380, 784);
   ctx.save();
   ctx.beginPath();
-  ctx.rect(20, 20, 340, 760);
+  ctx.rect(14, 16, 364, 768);
   ctx.clip();
 
+  drawHero(ctx, 14, 16, 364, 272, game.time || 0);
+  drawDmd(ctx, 14, 296, 364, 108, game);
+
   ctx.textAlign = 'center';
-  ctx.fillStyle = COLOR.cyan;
-  ctx.font = `900 28px ${FONT_BLACK}`;
-  ctx.shadowColor = COLOR.cyan;
-  ctx.shadowBlur = 16;
-  ctx.fillText('LANTERNFISH', 190, 52);
-  ctx.font = `900 34px ${FONT_BLACK}`;
-  ctx.fillStyle = COLOR.amber;
-  ctx.shadowColor = COLOR.amber;
-  ctx.fillText('TRENCH', 190, 88);
+  ctx.font = `900 16px ${FONT_BLACK}`;
+  ctx.fillStyle = '#ffb547';
+  ctx.shadowColor = '#ffb547';
+  ctx.shadowBlur = 8;
+  ctx.fillText(toBeatLine(game), 196, 424);
   ctx.shadowBlur = 0;
 
-  ctx.save();
-  ctx.translate(190, 156);
-  drawLeviathan(ctx, 0, 10, 0.55, 0.45);
-  drawLanternfish(ctx, 6, 8, 1.02, 1, 1);
-  glow(ctx, 90, -40, 42, COLOR.amber, 0.7);
-  ctx.restore();
+  const chips = modeChips(game);
+  for (let i = 0; i < chips.length; i++) drawChip(ctx, 14, 434 + i * 36, 364, 32, chips[i]);
 
-  const badge = game.multiball || game.hadal;
-  if (badge) {
-    const line = game.multiball ? 'LEVIATHAN MULTIBALL' : 'HADAL DESCENT';
-    plaque(ctx, 28, 248, 324, 52, line, `JACKPOT  ${formatScore(game.jackpot)}`);
-  }
-
-  const dmdY = badge ? 308 : 236;
-  drawDmd(ctx, 28, dmdY, 324, 128, game);
-
-  const infoY = dmdY + 140;
-  stat(ctx, 36, infoY, 'PLAYER', String(game.player || 1));
-  stat(ctx, 150, infoY, 'BALL', `${Math.min(3, game.ball)} / 3`);
+  const infoY = 434 + chips.length * 36 + 8;
+  stat(ctx, 22, infoY, 'PLAYER', String(game.player || 1));
+  stat(ctx, 140, infoY, 'BALL', `${Math.min(3, game.ball)} / 3`);
   stat(ctx, 258, infoY, 'BONUS', `x${game.bonusMult}`);
 
-  drawDepth(ctx, 36, infoY + 42, 304, 776 - (infoY + 58), game);
+  drawDepth(ctx, 22, infoY + 48, 340, 776 - (infoY + 62), game);
   ctx.restore();
+}
+
+function drawChip(ctx, x, y, w, h, chip) {
+  roundRect(ctx, x, y, w, h, 8);
+  ctx.fillStyle = chip.hot ? 'rgba(255, 63, 216, 0.18)' : 'rgba(6, 16, 36, 0.72)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = chip.hot ? COLOR.magenta : rgba(COLOR.cyan, 0.7);
+  ctx.stroke();
+  let size = 15;
+  ctx.font = `900 ${size}px ${FONT_BLACK}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  while (size > 13 && ctx.measureText(chip.text).width > w - 16) {
+    size -= 1;
+    ctx.font = `900 ${size}px ${FONT_BLACK}`;
+  }
+  ctx.fillStyle = chip.hot ? '#fff4fb' : COLOR.white;
+  ctx.fillText(chip.text, x + w / 2, y + h / 2 + 1);
 }
 
 function stat(ctx, x, y, k, v) {
   ctx.textAlign = 'left';
-  ctx.font = `700 11px ${FONT}`;
-  ctx.fillStyle = 'rgba(180, 230, 240, 0.7)';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `700 13px ${FONT}`;
+  ctx.fillStyle = 'rgba(180, 230, 240, 0.8)';
   ctx.fillText(k, x, y);
-  ctx.font = `900 26px ${FONT_BLACK}`;
+  ctx.font = `900 22px ${FONT_BLACK}`;
   ctx.fillStyle = COLOR.white;
-  ctx.fillText(v, x, y + 28);
-}
-
-function plaque(ctx, x, y, w, h, a, b) {
-  roundRect(ctx, x, y, w, h, 8);
-  ctx.fillStyle = 'rgba(255, 63, 216, 0.16)';
-  ctx.fill();
-  ctx.strokeStyle = COLOR.magenta;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.textAlign = 'center';
-  ctx.font = `900 16px ${FONT_BLACK}`;
-  ctx.fillStyle = COLOR.white;
-  ctx.fillText(a, x + w / 2, y + (b ? 24 : 36));
-  if (b) {
-    ctx.font = `900 18px ${FONT_BLACK}`;
-    ctx.fillStyle = COLOR.amber;
-    ctx.fillText(b, x + w / 2, y + 46);
-  }
+  ctx.fillText(v, x, y + 24);
 }
 
 function drawDepth(ctx, x, y, w, h, game) {
   ctx.textAlign = 'left';
-  ctx.font = `700 12px ${FONT}`;
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `700 13px ${FONT}`;
   ctx.fillStyle = COLOR.cyan;
   ctx.fillText('DEPTH', x, y);
   ctx.textAlign = 'right';
-  ctx.font = `900 22px ${FONT_BLACK}`;
+  ctx.font = `900 20px ${FONT_BLACK}`;
   ctx.fillStyle = COLOR.white;
-  ctx.fillText(`${formatScore(Math.round(game.depthM))} m`, x + w, y);
+  ctx.fillText(`${formatScore(Math.round(game.depthM))} m`, x + w - 36, y);
 
-  const top = y + 14;
-  const barX = x + w - 28;
-  const barH = Math.max(80, h - 8);
+  const top = y + 22;
+  const barX = x + w - 22;
+  const barH = Math.max(70, h - 8);
   roundRect(ctx, barX, top, 16, barH, 8);
   ctx.fillStyle = 'rgba(4, 10, 24, 0.85)';
   ctx.fill();
   const zone = game.zoneIndex();
   const t = Math.max(0, Math.min(1, game.depthM / 11000));
-  const fillH = Math.max(6, barH * t);
+  const fillH = Math.max(8, barH * t);
   const g = ctx.createLinearGradient(0, top + barH, 0, top);
   g.addColorStop(0, COLOR.amber);
   g.addColorStop(0.45, COLOR.teal);
@@ -116,11 +105,9 @@ function drawDepth(ctx, x, y, w, h, game) {
   ctx.textAlign = 'right';
   for (let i = 0; i < ZONES.length; i++) {
     const zy = top + barH - (ZONES[i].depth / 11000) * barH;
-    ctx.font = `700 ${i === zone ? 14 : 12}px ${FONT}`;
-    ctx.fillStyle = i === zone ? ZONES[i].tint : 'rgba(170, 210, 230, 0.55)';
+    ctx.font = `700 ${i === zone ? 14 : 13}px ${FONT}`;
+    ctx.fillStyle = i === zone ? ZONES[i].tint : 'rgba(186, 220, 236, 0.72)';
     ctx.fillText(ZONES[i].name.toUpperCase(), barX - 10, zy + 4);
-    ctx.fillStyle = i <= zone ? ZONES[i].tint : 'rgba(120,160,180,0.4)';
-    ctx.fillRect(barX - 4, zy, 4, 2);
   }
 }
 
@@ -134,11 +121,5 @@ function glass(ctx, x, y, w, h) {
   ctx.fill();
   ctx.lineWidth = 2;
   ctx.strokeStyle = rgba(COLOR.cyan, 0.65);
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(x + 18, y + 2);
-  ctx.lineTo(x + w - 18, y + 2);
   ctx.stroke();
 }

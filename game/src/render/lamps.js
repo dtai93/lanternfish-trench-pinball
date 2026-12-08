@@ -1,6 +1,6 @@
 /** Insert lamps: dim glass stays visible, lit glass burns. */
 import { COLOR, FONT_BLACK } from '../config.js';
-import { INSERTS } from '../table/table-layout.js';
+import { INSERTS, SAUCER } from '../table/table-layout.js';
 
 export function rgba(hex, a) {
   const n = parseInt(hex.slice(1), 16);
@@ -68,59 +68,132 @@ function ink(lamp) {
 export function drawInserts(ctx, lamps) {
   const on = litMap(lamps);
   const values = lamps.values || {};
+  drawMissionRing(ctx, on);
+  drawZoneTitle(ctx);
   for (let i = 0; i < INSERTS.length; i++) {
     const lamp = INSERTS[i];
     const hot = !!on[lamp.id];
     const col = ink(lamp);
-    if (hot) glow(ctx, lamp.x, lamp.y, lamp.r * 3.2, col, 0.8);
+    if (hot) glow(ctx, lamp.x, lamp.y, lamp.r * 3.2, col, 0.75);
     ctx.save();
     ctx.translate(lamp.x, lamp.y);
     if (lamp.kind === 'arrow') ctx.rotate(lamp.rot || 0);
     paintGlass(ctx, lamp, hot, col);
-    if (lamp.kind === 'zone' || lamp.kind === 'bonus') {
-      ctx.font = `700 9px ${FONT_BLACK}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = hot ? '#071018' : 'rgba(220,245,250,0.8)';
-      ctx.fillText(lamp.label, 0, 1);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = hot ? '#071018' : '#e9f8fb';
+    if (lamp.id === 'extra') {
+      ctx.font = `900 13px ${FONT_BLACK}`;
+      ctx.fillText('EXTRA', 0, -8);
+      ctx.fillText('BALL', 0, 8);
+    } else {
+      const inside = insideLabel(lamp);
+      if (inside) {
+        const plate = lamp.id === 'again';
+        ctx.font = `900 ${plate ? 13 : 14}px ${FONT_BLACK}`;
+        ctx.fillText(inside, 0, 1);
+      }
     }
     ctx.restore();
-    const caption = lamp.kind === 'arrow' ? (values[lamp.id] || lamp.label) : '';
-    if (!caption || lamp.kind === 'zone' || lamp.kind === 'bonus') continue;
+    const caption = outsideCaption(lamp, values);
+    if (!caption) continue;
     ctx.save();
-    ctx.font = `700 ${caption.length > 8 ? 8 : 10}px ${FONT_BLACK}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
+    ctx.font = `900 13px ${FONT_BLACK}`;
+    ctx.textBaseline = 'middle';
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(2,6,16,0.9)';
-    ctx.fillStyle = hot ? '#f7fdff' : 'rgba(210, 236, 245, 0.8)';
-    const ly = lamp.y + lamp.r + 2;
-    ctx.strokeText(caption, lamp.x, ly);
-    ctx.fillText(caption, lamp.x, ly);
+    ctx.strokeStyle = 'rgba(2,6,16,0.92)';
+    ctx.fillStyle = hot ? '#f7fdff' : '#d5eef4';
+    if (lamp.id === 'kick') {
+      ctx.textAlign = 'left';
+      ctx.strokeText(caption, lamp.x + lamp.r + 4, lamp.y);
+      ctx.fillText(caption, lamp.x + lamp.r + 4, lamp.y);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const ly = lamp.y + lamp.r + 3;
+      ctx.strokeText(caption, lamp.x, ly);
+      ctx.fillText(caption, lamp.x, ly);
+    }
     ctx.restore();
   }
 }
 
+function insideLabel(lamp) {
+  if (lamp.id === 'extra' || lamp.id === 'again') return lamp.label;
+  if (lamp.kind === 'zone' || lamp.kind === 'bonus') return lamp.label;
+  if (lamp.kind === 'round' && lamp.label && lamp.label.length === 1) return lamp.label;
+  return '';
+}
+
+function outsideCaption(lamp, values) {
+  if (lamp.kind === 'arrow') return values[lamp.id] || lamp.label;
+  if (lamp.id === 'kick') return 'KICK';
+  if (lamp.id === 'jack') return 'JACKPOT';
+  if (lamp.id === 'super') return 'SUPER';
+  if (lamp.kind === 'lane' && lamp.label) return lamp.label;
+  return '';
+}
+
+function drawZoneTitle(ctx) {
+  ctx.save();
+  ctx.font = `900 13px ${FONT_BLACK}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(2,6,16,0.9)';
+  ctx.fillStyle = '#ffe1a8';
+  ctx.strokeText('ZONE', 252, 156);
+  ctx.fillText('ZONE', 252, 156);
+  ctx.restore();
+}
+
+function drawMissionRing(ctx, on) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(SAUCER.x, SAUCER.y, 42, 0, Math.PI * 2);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255, 63, 216, 0.9)';
+  ctx.stroke();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.beginPath();
+  ctx.arc(SAUCER.x, SAUCER.y, 38, 0, Math.PI * 2);
+  ctx.stroke();
+  const lx = SAUCER.x - 78;
+  const ly = SAUCER.y + 36;
+  ctx.font = `900 13px ${FONT_BLACK}`;
+  const tw = ctx.measureText('MISSION').width;
+  ctx.fillStyle = 'rgba(4, 8, 18, 0.88)';
+  ctx.fillRect(lx - tw / 2 - 5, ly - 13, tw + 10, 18);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = on && on.m0 ? '#ffd2f4' : '#f4e8ff';
+  ctx.fillText('MISSION', lx, ly);
+  ctx.restore();
+}
+
 function paintGlass(ctx, lamp, hot, col) {
   ctx.beginPath();
-  if (lamp.kind === 'arrow') {
+  if (lamp.id === 'extra') round(ctx, -34, -18, 68, 36, 8);
+  else if (lamp.id === 'again') round(ctx, -64, -11, 128, 22, 8);
+  else if (lamp.kind === 'arrow') {
     const r = lamp.r;
-    ctx.moveTo(r + 7, 0);
-    ctx.lineTo(-r, r * 0.72);
+    ctx.moveTo(r + 8, 0);
+    ctx.lineTo(-r, r * 0.78);
     ctx.lineTo(-r * 0.15, 0);
-    ctx.lineTo(-r, -r * 0.72);
+    ctx.lineTo(-r, -r * 0.78);
     ctx.closePath();
   } else if (lamp.kind === 'zone') {
-    round(ctx, -16, -8, 32, 16, 4);
+    round(ctx, -18, -9, 36, 18, 4);
   } else if (lamp.kind === 'bonus') {
-    round(ctx, -12, -8, 24, 16, 5);
+    round(ctx, -15, -9, 30, 18, 5);
   } else {
     ctx.arc(0, 0, lamp.r, 0, Math.PI * 2);
   }
-  ctx.fillStyle = hot ? rgba(col, 0.95) : rgba(col, 0.28);
+  ctx.fillStyle = hot ? rgba(col, 0.95) : rgba(col, 0.34);
   ctx.fill();
-  ctx.lineWidth = 1.6;
-  ctx.strokeStyle = hot ? '#f7fdff' : rgba(col, 0.7);
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = hot ? '#f7fdff' : rgba(col, 0.8);
   ctx.stroke();
 }
 

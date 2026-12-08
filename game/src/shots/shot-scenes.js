@@ -44,10 +44,11 @@ function applyCover(game, world, controls) {
   game.mode = 'play';
   stamp(game, {
     score: 8472650, ball: 2, bonusMult: 3, depthM: 6240, combo: 3, comboTime: 3.4,
-    jackpot: 2750000, jackpotsHit: 1, totalLocks: 3, multiball: true, ballSave: 12,
-    bumperHits: 50, jellyLevel: 5, pearlClears: 1, kelpShots: 5, loopShots: 2,
+    jackpot: 2750000, jackpotsHit: 1, totalLocks: 3, multiball: true, ballSave: 9,
+    bumperHits: 34, jellyLevel: 3, pearlClears: 1, kelpShots: 5, loopShots: 2,
     divLit: 1, divGot: [true, false, false], extraBallLit: true, kickback: false,
-    banner: 'LEVIATHAN MULTIBALL — JACKPOT 2,750,000', bannerT: 99, time: 1.7,
+    banner: '', bannerT: 0, time: 1.7,
+    callout: { word: 'JACKPOT!', value: 2750000, age: 0.2, life: 30 },
   });
   game.follow = false;
   const loop = world.ramps.loop;
@@ -73,11 +74,11 @@ function applyCover(game, world, controls) {
 function finalizeCover(game, world) {
   stamp(game, {
     score: 8472650, ball: 2, bonusMult: 3, depthM: 6240, combo: 3, comboTime: 3.4,
-    jackpot: 2750000, jackpotsHit: 1, totalLocks: 3, multiball: true, ballSave: 12,
-    bumperHits: 50, jellyLevel: 5, pearlClears: 1, kelpShots: 5, loopShots: 2,
+    jackpot: 2750000, jackpotsHit: 1, totalLocks: 3, multiball: true, ballSave: 9,
+    bumperHits: 34, jellyLevel: 3, pearlClears: 1, kelpShots: 5, loopShots: 2,
     divLit: 1, divGot: [true, false, false], extraBallLit: true, kickback: false,
-    banner: 'LEVIATHAN MULTIBALL — JACKPOT 2,750,000', bannerT: 99, time: 1.7,
-    mode: 'play', follow: false,
+    banner: '', bannerT: 0, time: 1.7, mode: 'play', follow: false,
+    callout: { word: 'JACKPOT!', value: 2750000, age: 0.2, life: 30 },
   });
   let loopBall = world.balls.find((b) => b.role === 'loop');
   putOnRamp(world, world.ramps.loop, world.ramps.loop.path.length * 0.22, 580, 'loop', loopBall);
@@ -144,7 +145,7 @@ function finalizeRamps(game, world) {
   putOnRamp(world, world.ramps.kelp, 18, 480, 'kelp', ball);
   game.popups.length = 0;
   game.popups.push({
-    x: 300, y: 575, text: 'RAMP +60,000  COMBO x2', life: 9, age: 0, size: 18, color: '#ffb547',
+    x: 300, y: 520, text: 'KELP RAMP +60,000', life: 9, age: 0, size: 26, color: '#ffb547',
   });
 }
 
@@ -174,7 +175,7 @@ function finalizeTitle(game) {
 function applyOver(game, world) {
   game.mode = 'initials';
   stamp(game, {
-    score: 9842150, ball: 3, bonusMult: 3, depthM: 11000, bumperHits: 50, pearlClears: 2,
+    score: 15842150, ball: 3, bonusMult: 3, depthM: 11000, bumperHits: 50, pearlClears: 2,
     kelpShots: 5, loopShots: 3, totalLocks: 2, anglerHits: 6, time: 1.2, follow: false,
   });
   game.letters = ['D', 'I', 'V'];
@@ -187,7 +188,7 @@ function applyOver(game, world) {
 
 function finalizeOver(game, world) {
   stamp(game, {
-    score: 9842150, ball: 3, bonusMult: 3, depthM: 11000, bumperHits: 50, pearlClears: 2,
+    score: 15842150, ball: 3, bonusMult: 3, depthM: 11000, bumperHits: 50, pearlClears: 2,
     kelpShots: 5, loopShots: 3, totalLocks: 2, anglerHits: 6, time: 1.2, mode: 'initials', follow: false,
   });
   game.letters = ['D', 'I', 'V'];

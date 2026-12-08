@@ -10,7 +10,7 @@ import { drawMissions } from './missions-panel.js';
 import { paintPlayfield } from './playfield-art.js';
 import { drawRamps } from './ramp-renderer.js';
 import { drawPopups } from './score-popups.js';
-import { drawBanner, drawOverlays } from './screens.js';
+import { drawBanner, drawJackpot, drawOverlays } from './screens.js';
 import { formatScore } from '../rules/scoring.js';
 import { PLUNGER, POSTS, SAUCER, SEGMENTS, SLING_L, SLING_R } from '../table/table-layout.js';
 
@@ -82,6 +82,7 @@ export function createRenderer(canvas, game, world) {
     game.particles.draw(ctx);
     drawPopups(ctx, game.popups);
     drawBanner(ctx, game);
+    drawJackpot(ctx, game);
     if (debug) drawDebug(ctx, world);
     ctx.restore();
     if (!follow) frameTable(ctx);
@@ -125,8 +126,8 @@ function applyFollow(ctx, world, game, cam, sx, sy) {
     cam.x += (look.x - cam.x) * 0.16;
     cam.y += (look.y - cam.y) * 0.16;
   }
-  const z = 1.7;
-  const hud = 48;
+  const z = 1.82;
+  const hud = 58;
   const playH = 800 - hud;
   ctx.beginPath();
   ctx.rect(0, hud, 1280, playH);
@@ -158,17 +159,21 @@ function cameraLook(world) {
 function drawHud(ctx, game) {
   ctx.save();
   ctx.fillStyle = 'rgba(4, 10, 24, 0.94)';
-  ctx.fillRect(0, 0, 1280, 48);
+  ctx.fillRect(0, 0, 1280, 58);
   ctx.fillStyle = '#ffd27a';
-  ctx.font = `900 28px ${FONT_BLACK}`;
+  ctx.font = `900 36px ${FONT_BLACK}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(formatScore(game.displayScore), 18, 24);
+  ctx.fillText(formatScore(game.displayScore), 16, 29);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#f7fdff';
-  ctx.font = `700 18px ${FONT}`;
-  const mode = game.multiball ? 'LEVIATHAN' : game.zoneLabel().toUpperCase();
-  ctx.fillText(`BALL ${Math.min(3, game.ball)}/3    ${mode}    BONUS x${game.bonusMult}`, 1260, 24);
+  ctx.font = `700 16px ${FONT}`;
+  const mode = game.multiball ? 'LEVIATHAN MULTIBALL' : `${game.zoneLabel().toUpperCase()} ZONE`;
+  const combo = game.combo > 1 ? `   COMBO x${game.combo}` : '';
+  ctx.fillText(`BALL ${Math.min(3, game.ball)}/3    ${mode}${combo}`, 1264, 22);
+  ctx.font = `900 14px ${FONT_BLACK}`;
+  ctx.fillStyle = '#ffb547';
+  ctx.fillText(`BONUS x${game.bonusMult}`, 1264, 44);
   ctx.restore();
 }
 
@@ -177,11 +182,15 @@ function washZone(ctx, game) {
   const tint = ZONES[index]?.tint || COLOR.cyan;
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
-  ctx.fillStyle = rgba(tint, 0.42);
+  ctx.fillStyle = rgba(tint, 0.5);
   ctx.fillRect(0, 0, 520, 800);
   ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = rgba(tint, 0.16);
+  ctx.fillStyle = rgba(tint, 0.2);
   ctx.fillRect(0, 0, 520, 800);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = rgba(tint, 0.95);
+  ctx.lineWidth = 8;
+  ctx.strokeRect(8, 8, 504, 744);
   if (index === 4) {
     ctx.fillStyle = 'rgba(255, 90, 40, 0.9)';
     for (let i = 0; i < 8; i++) {
@@ -219,6 +228,9 @@ function drawPosts(ctx) {
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#d23a4a';
+    ctx.stroke();
   }
 }
 
@@ -294,7 +306,7 @@ function drawPearls(ctx, pearls) {
       ctx.strokeStyle = p.flash > 0.2 ? '#fff' : '#ffd27a';
       ctx.strokeRect(-w / 2, -h / 2, w, h);
       ctx.fillStyle = '#3a1808';
-      ctx.font = `900 11px ${FONT_BLACK}`;
+      ctx.font = `900 14px ${FONT_BLACK}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(p.letter || '', 0, 1);
@@ -307,28 +319,46 @@ function drawPearls(ctx, pearls) {
 function drawAnglers(ctx, anglers) {
   for (let i = 0; i < anglers.length; i++) {
     const a = anglers[i];
-    const w = a.w || 16;
-    const h = a.h || 26;
+    const w = Math.max(22, a.w || 16);
+    const h = Math.max(30, a.h || 26);
     ctx.save();
     ctx.translate(a.x, a.y);
     ctx.rotate(a.ang || 0);
     roundRect(ctx, -w / 2, -h / 2, w, h, 3);
-    ctx.fillStyle = a.lit || a.flash > 0 ? '#ffb547' : '#16324e';
+    ctx.fillStyle = a.lit || a.flash > 0 ? '#ffb547' : '#1a3c58';
     ctx.fill();
-    ctx.strokeStyle = a.lit ? '#fff' : rgba(COLOR.amber, 0.85);
+    ctx.strokeStyle = a.lit ? '#fff' : rgba(COLOR.amber, 0.95);
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 6, 0, Math.PI * 2);
-    ctx.strokeStyle = a.lit ? '#fff' : COLOR.danger;
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.6;
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 2.4, 0, Math.PI * 2);
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
     ctx.fillStyle = a.lit ? '#fff' : COLOR.danger;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#1a0a08';
     ctx.fill();
     ctx.restore();
     if (a.flash > 0) glow(ctx, a.x, a.y, 26, COLOR.amber, a.flash);
   }
+  if (!anglers.length) return;
+  let top = anglers[0];
+  for (let i = 1; i < anglers.length; i++) if (anglers[i].y < top.y) top = anglers[i];
+  ctx.save();
+  ctx.font = `900 13px ${FONT_BLACK}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(2,6,16,0.92)';
+  ctx.fillStyle = COLOR.amber;
+  ctx.strokeText('ANGLER', top.x + 20, top.y - 16);
+  ctx.fillText('ANGLER', top.x + 20, top.y - 16);
+  ctx.restore();
 }
 
 function drawSpinner(ctx, sp) {
@@ -401,18 +431,38 @@ function drawBumpers(ctx, bumpers, time) {
       ctx.stroke();
     }
     const hot = b.flash > 0.05;
-    const g = ctx.createRadialGradient(b.x - 8, b.y - 10, 4, b.x, b.y, b.r);
-    g.addColorStop(0, hot ? '#b8fff4' : '#d7fff8');
-    g.addColorStop(0.42, hot ? '#2ec8ea' : '#3ad0e4');
-    g.addColorStop(1, hot ? '#c026b8' : '#7a2288');
+    ctx.beginPath();
+    ctx.arc(b.x, b.y + 3, b.r + 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#10202c';
+    ctx.fill();
+    const g = ctx.createRadialGradient(b.x - 6, b.y - 8, 3, b.x, b.y, b.r);
+    g.addColorStop(0, hot ? '#7ee7f2' : '#3ec4d4');
+    g.addColorStop(0.45, hot ? '#1488a8' : '#0e6e88');
+    g.addColorStop(1, hot ? '#9a1c8c' : '#5c1868');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = hot ? '#d8fff6' : rgba(COLOR.cyan, 0.9);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#d5e4ee';
     ctx.stroke();
-    glow(ctx, b.x, b.y, b.r * (hot ? 1.7 : 1.35), hot ? '#ff3fd8' : COLOR.cyan, hot ? 0.4 : 0.28);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = hot ? '#ffd2f0' : rgba(COLOR.cyan, 0.85);
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r - 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.ellipse(b.x - b.r * 0.28, b.y - b.r * 0.32, b.r * 0.16, b.r * 0.1, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+    for (let n = 0; n < 6; n++) {
+      const a = (n / 6) * Math.PI * 2;
+      ctx.fillStyle = '#10202c';
+      ctx.beginPath();
+      ctx.arc(b.x + Math.cos(a) * (b.r - 1), b.y + Math.sin(a) * (b.r - 1), 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    glow(ctx, b.x, b.y, b.r * (hot ? 1.45 : 1.15), hot ? '#ff3fd8' : COLOR.cyan, hot ? 0.28 : 0.16);
     if (b.pulse > 0.05) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = `rgba(255,255,255,${b.pulse})`;

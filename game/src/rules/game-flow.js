@@ -74,6 +74,7 @@ export class GameFlow {
     this.messageT = 0;
     this.banner = '';
     this.bannerT = 0;
+    this.callout = null;
     this.flash = 0;
     this.shake = 0;
     this.time = 0;
@@ -181,6 +182,14 @@ export class GameFlow {
       life: 1.45, age: 0,
     });
     if (this.popups.length > 6) this.popups.shift();
+    if (label && String(label).indexOf('JACKPOT') >= 0) {
+      this.callout = {
+        word: String(label).indexOf('SUPER') >= 0 ? 'SUPER JACKPOT!' : 'JACKPOT!',
+        value: points,
+        age: 0,
+        life: 2.6,
+      };
+    }
   }
 
   say(text, seconds = 1.8) {
@@ -209,6 +218,10 @@ export class GameFlow {
     this.messageT = Math.max(0, this.messageT - dt);
     this.bannerT = Math.max(0, this.bannerT - dt);
     if (this.bannerT <= 0 && !(this.multiball || this.hadal)) this.banner = '';
+    if (this.callout) {
+      this.callout.age += dt;
+      if (this.callout.age >= this.callout.life) this.callout = null;
+    }
     const hot = this.laneHot;
     for (const key in hot) hot[key] = Math.max(0, hot[key] - dt);
     this.flash = Math.max(0, this.flash - dt * 0.8);
