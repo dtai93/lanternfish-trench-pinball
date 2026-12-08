@@ -26,38 +26,27 @@ export function drawBackglass(ctx, game) {
   ctx.shadowBlur = 0;
 
   ctx.save();
-  ctx.translate(190, 168);
-  drawLeviathan(ctx, 0, 8, 0.42, 0.55);
-  drawLanternfish(ctx, 8, 6, 0.72, 1, 1);
-  glow(ctx, 78, -20, 36, COLOR.amber, 0.55);
+  ctx.translate(190, 156);
+  drawLeviathan(ctx, 0, 10, 0.55, 0.45);
+  drawLanternfish(ctx, 6, 8, 1.02, 1, 1);
+  glow(ctx, 90, -40, 42, COLOR.amber, 0.7);
   ctx.restore();
 
-  if (game.multiball || game.hadal || (game.banner && game.bannerT > 0)) {
-    const line = game.multiball ? 'LEVIATHAN MULTIBALL' : game.hadal ? 'HADAL DESCENT' : game.banner;
-    plaque(ctx, 28, 214, 324, 58, line, game.multiball || game.hadal ? `JACKPOT  ${formatScore(game.jackpot)}` : '');
+  const badge = game.multiball || game.hadal;
+  if (badge) {
+    const line = game.multiball ? 'LEVIATHAN MULTIBALL' : 'HADAL DESCENT';
+    plaque(ctx, 28, 248, 324, 52, line, `JACKPOT  ${formatScore(game.jackpot)}`);
   }
 
-  const dmdY = game.multiball || game.hadal ? 280 : 228;
-  drawDmd(ctx, 28, dmdY, 324, 118, game);
+  const dmdY = badge ? 308 : 236;
+  drawDmd(ctx, 28, dmdY, 324, 128, game);
 
-  const infoY = dmdY + 132;
+  const infoY = dmdY + 140;
   stat(ctx, 36, infoY, 'PLAYER', String(game.player || 1));
   stat(ctx, 150, infoY, 'BALL', `${Math.min(3, game.ball)} / 3`);
   stat(ctx, 258, infoY, 'BONUS', `x${game.bonusMult}`);
 
-  const mode = game.multiball ? 'LEVIATHAN MULTIBALL'
-    : game.hadal ? 'HADAL DESCENT'
-      : game.mode === 'attract' ? 'ATTRACT'
-        : game.mode === 'plunge' ? 'PLUNGE'
-          : game.mode === 'bonus' ? 'BONUS'
-            : game.mode === 'initials' || game.mode === 'over' ? 'GAME OVER'
-              : game.zoneLabel().toUpperCase();
-  ctx.font = `700 13px ${FONT}`;
-  ctx.fillStyle = COLOR.teal;
-  ctx.textAlign = 'center';
-  ctx.fillText(mode, 190, infoY + 58);
-
-  drawDepth(ctx, 36, infoY + 78, 304, 776 - (infoY + 96), game);
+  drawDepth(ctx, 36, infoY + 42, 304, 776 - (infoY + 58), game);
   ctx.restore();
 }
 
@@ -66,9 +55,9 @@ function stat(ctx, x, y, k, v) {
   ctx.font = `700 11px ${FONT}`;
   ctx.fillStyle = 'rgba(180, 230, 240, 0.7)';
   ctx.fillText(k, x, y);
-  ctx.font = `900 20px ${FONT_BLACK}`;
+  ctx.font = `900 26px ${FONT_BLACK}`;
   ctx.fillStyle = COLOR.white;
-  ctx.fillText(v, x, y + 24);
+  ctx.fillText(v, x, y + 28);
 }
 
 function plaque(ctx, x, y, w, h, a, b) {
@@ -95,7 +84,7 @@ function drawDepth(ctx, x, y, w, h, game) {
   ctx.fillStyle = COLOR.cyan;
   ctx.fillText('DEPTH', x, y);
   ctx.textAlign = 'right';
-  ctx.font = `900 16px ${FONT_BLACK}`;
+  ctx.font = `900 22px ${FONT_BLACK}`;
   ctx.fillStyle = COLOR.white;
   ctx.fillText(`${formatScore(Math.round(game.depthM))} m`, x + w, y);
 
@@ -105,6 +94,7 @@ function drawDepth(ctx, x, y, w, h, game) {
   roundRect(ctx, barX, top, 16, barH, 8);
   ctx.fillStyle = 'rgba(4, 10, 24, 0.85)';
   ctx.fill();
+  const zone = game.zoneIndex();
   const t = Math.max(0, Math.min(1, game.depthM / 11000));
   const fillH = Math.max(6, barH * t);
   const g = ctx.createLinearGradient(0, top + barH, 0, top);
@@ -114,9 +104,16 @@ function drawDepth(ctx, x, y, w, h, game) {
   roundRect(ctx, barX + 3, top + barH - fillH, 10, fillH, 5);
   ctx.fillStyle = g;
   ctx.fill();
+  const bellY = top + barH - fillH;
+  ctx.beginPath();
+  ctx.arc(barX + 8, bellY, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#f7fdff';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = ZONES[zone].tint;
+  ctx.stroke();
 
   ctx.textAlign = 'right';
-  const zone = game.zoneIndex();
   for (let i = 0; i < ZONES.length; i++) {
     const zy = top + barH - (ZONES[i].depth / 11000) * barH;
     ctx.font = `700 ${i === zone ? 14 : 12}px ${FONT}`;

@@ -47,40 +47,40 @@ export function drawOverlays(ctx, game) {
 }
 
 function drawTitle(ctx, game) {
-  const x = 500;
-  const y = 318;
-  const w = 400;
-  const h = 360;
-  plate(ctx, x, y, w, h, 0.8);
+  const x = 470;
+  const y = 468;
+  const w = 360;
+  const h = 268;
+  plate(ctx, x, y, w, h, 0.82);
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = COLOR.cyan;
   ctx.shadowColor = COLOR.cyan;
   ctx.shadowBlur = 16;
-  ctx.font = `900 28px ${FONT_BLACK}`;
-  ctx.fillText('LANTERNFISH', x + w / 2, y + 42);
+  ctx.font = `900 22px ${FONT_BLACK}`;
+  ctx.fillText('LANTERNFISH', x + w / 2, y + 32);
   ctx.fillStyle = COLOR.amber;
   ctx.shadowColor = COLOR.amber;
-  ctx.font = `900 52px ${FONT_BLACK}`;
-  ctx.fillText('TRENCH', x + w / 2, y + 96);
+  ctx.font = `900 36px ${FONT_BLACK}`;
+  ctx.fillText('TRENCH', x + w / 2, y + 70);
   ctx.shadowBlur = 0;
-  ctx.font = `700 15px ${FONT}`;
+  ctx.font = `700 14px ${FONT}`;
   ctx.fillStyle = COLOR.white;
-  ctx.fillText('CLICK OR PRESS ENTER TO DIVE', x + w / 2, y + 128);
-  ctx.font = `900 14px ${FONT_BLACK}`;
+  ctx.fillText('CLICK OR PRESS ENTER TO DIVE', x + w / 2, y + 96);
+  ctx.font = `900 13px ${FONT_BLACK}`;
   ctx.fillStyle = COLOR.teal;
-  ctx.fillText('HIGH SCORES', x + w / 2, y + 162);
-  ctx.font = `700 16px ${FONT}`;
-  const list = game.highScores.slice(0, 5);
+  ctx.fillText('HIGH SCORES', x + w / 2, y + 122);
+  ctx.font = `700 15px ${FONT}`;
+  const list = game.highScores.slice(0, 4);
   for (let i = 0; i < list.length; i++) {
     const row = list[i];
-    ctx.fillStyle = i === 0 ? COLOR.amber : 'rgba(230,245,250,0.9)';
-    ctx.fillText(`${i + 1}   ${row.name}    ${formatScore(row.score)}`, x + w / 2, y + 190 + i * 22);
+    ctx.fillStyle = i === 0 ? COLOR.amber : 'rgba(230,245,250,0.92)';
+    ctx.fillText(`${i + 1}   ${row.name}    ${formatScore(row.score)}`, x + w / 2, y + 146 + i * 18);
   }
   ctx.font = `700 13px ${FONT}`;
-  ctx.fillStyle = 'rgba(190, 230, 240, 0.85)';
-  ctx.fillText('Z /  left flipper     /  right flipper', x + w / 2, y + 312);
-  ctx.fillText('Hold SPACE to plunge     P pause', x + w / 2, y + 332);
+  ctx.fillStyle = 'rgba(210, 240, 245, 0.92)';
+  ctx.fillText('Z / LEFT  left flipper     / / RIGHT  right', x + w / 2, y + 228);
+  ctx.fillText('SPACE plunge    P pause    V camera', x + w / 2, y + 248);
   ctx.restore();
 }
 
@@ -99,44 +99,48 @@ function drawPause(ctx) {
 }
 
 function drawGameOver(ctx, game) {
-  plate(ctx, 468, 28, 424, 548, 0.84);
+  const x = 470;
+  const y = 28;
+  const w = 360;
+  const cx = x + w / 2;
+  plate(ctx, x, y, w, 392, 0.86);
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = COLOR.danger;
   ctx.shadowColor = COLOR.danger;
-  ctx.shadowBlur = 16;
-  ctx.font = `900 54px ${FONT_BLACK}`;
-  ctx.fillText('GAME OVER', 680, 92);
+  ctx.shadowBlur = 12;
+  ctx.font = `900 32px ${FONT_BLACK}`;
+  ctx.fillText('GAME OVER', cx, y + 40);
   ctx.shadowBlur = 0;
   ctx.fillStyle = COLOR.amber;
-  ctx.font = `900 32px ${FONT_BLACK}`;
-  ctx.fillText(formatScore(game.score), 680, 136);
+  ctx.font = `900 28px ${FONT_BLACK}`;
+  ctx.fillText(formatScore(game.score), cx, y + 74);
   const bonus = game.endBonus;
-  if (bonus) drawBonusLines(ctx, 680, 176, bonus);
+  if (bonus) drawBonusLines(ctx, cx, y + 100, bonus, 22);
   if (game.mode === 'initials') {
-    ctx.font = `900 18px ${FONT_BLACK}`;
+    ctx.font = `900 14px ${FONT_BLACK}`;
     ctx.fillStyle = COLOR.teal;
-    ctx.fillText('NEW HIGH SCORE', 680, 400);
+    ctx.fillText('NEW HIGH SCORE', cx, y + 268);
     const blink = game.scripted || Math.sin(game.time * 6) > 0;
     for (let i = 0; i < 3; i++) {
-      const cx = 680 + (i - 1) * 64;
-      roundRect(ctx, cx - 24, 420, 48, 56, 8);
+      const lx = cx + (i - 1) * 56;
+      roundRect(ctx, lx - 20, y + 280, 40, 46, 6);
       ctx.fillStyle = 'rgba(4, 12, 28, 0.9)';
       ctx.fill();
       ctx.strokeStyle = i === game.letterAt ? COLOR.cyan : 'rgba(160,200,210,0.4)';
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.font = `900 32px ${FONT_BLACK}`;
+      ctx.font = `900 26px ${FONT_BLACK}`;
       ctx.fillStyle = COLOR.white;
-      ctx.fillText(game.letters[i] || 'A', cx, 458);
+      ctx.fillText(game.letters[i] || 'A', lx, y + 312);
       if (i === game.letterAt && blink) {
         ctx.fillStyle = COLOR.cyan;
-        ctx.fillRect(cx - 10, 468, 20, 4);
+        ctx.fillRect(lx - 8, y + 318, 16, 3);
       }
     }
-    ctx.font = `700 13px ${FONT}`;
-    ctx.fillStyle = 'rgba(200,230,235,0.8)';
-    ctx.fillText('FLIPPERS CHANGE LETTER    ENTER CONFIRMS', 680, 508);
+    ctx.font = `700 12px ${FONT}`;
+    ctx.fillStyle = 'rgba(200,230,235,0.85)';
+    ctx.fillText('FLIPPERS CHANGE LETTER    ENTER CONFIRMS', cx, y + 368);
   }
   ctx.restore();
 }
@@ -152,22 +156,23 @@ function drawBonus(ctx, game, bonus, final) {
   ctx.restore();
 }
 
-function drawBonusLines(ctx, cx, y, bonus) {
+function drawBonusLines(ctx, cx, y, bonus, step = 36) {
   const rows = [
     ['DEPTH BONUS', bonus.depth],
     ['MISSIONS', bonus.missions],
     ['TARGETS', bonus.targets],
     [`x${bonus.mult} MULTIPLIER`, bonus.total],
   ];
+  const half = step > 28 ? 180 : 150;
   for (let i = 0; i < rows.length; i++) {
-    ctx.font = `700 18px ${FONT}`;
+    ctx.font = `700 ${step > 28 ? 18 : 14}px ${FONT}`;
     ctx.fillStyle = i === 3 ? COLOR.amber : COLOR.white;
     ctx.textAlign = 'left';
-    ctx.fillText(rows[i][0], cx - 180, y + i * 36);
+    ctx.fillText(rows[i][0], cx - half, y + i * step);
     ctx.textAlign = 'right';
-    ctx.font = `900 18px ${FONT_BLACK}`;
+    ctx.font = `900 ${step > 28 ? 18 : 14}px ${FONT_BLACK}`;
     const n = i === 3 ? bonus.total : rows[i][1];
-    ctx.fillText(formatScore(n), cx + 180, y + i * 36);
+    ctx.fillText(formatScore(n), cx + half, y + i * step);
   }
 }
 

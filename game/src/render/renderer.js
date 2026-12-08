@@ -1,5 +1,5 @@
 /** Composites the cabinet, the playfield, devices, and the screen cards. */
-import { COLOR, FONT, TABLE_X, VIEW_H, VIEW_W, ZONES } from '../config.js';
+import { COLOR, FONT, FONT_BLACK, TABLE_X, VIEW_H, VIEW_W, ZONES } from '../config.js';
 import { roundRect } from '../core/vector.js';
 import { drawBall } from './ball-renderer.js';
 import { drawBackglass } from './backglass-panel.js';
@@ -11,7 +11,8 @@ import { paintPlayfield } from './playfield-art.js';
 import { drawRamps } from './ramp-renderer.js';
 import { drawPopups } from './score-popups.js';
 import { drawBanner, drawOverlays } from './screens.js';
-import { PLUNGER, POSTS, SAUCER, SEGMENTS } from '../table/table-layout.js';
+import { formatScore } from '../rules/scoring.js';
+import { PLUNGER, POSTS, SAUCER, SEGMENTS, SLING_L, SLING_R } from '../table/table-layout.js';
 
 export function createRenderer(canvas, game, world) {
   const ctx = canvas.getContext('2d');
@@ -22,6 +23,7 @@ export function createRenderer(canvas, game, world) {
   actx.scale(2, 2);
   paintPlayfield(actx);
   const debug = new URLSearchParams(location.search).get('debug') === '1';
+  const cam = { x: null, y: null };
 
   function resize() {
     const shot = game.scripted;
@@ -49,20 +51,25 @@ export function createRenderer(canvas, game, world) {
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
     paintCabinet(ctx);
-    drawBackglass(ctx, game);
-    drawMissions(ctx, game);
+    const follow = !!game.follow;
+    if (follow) drawHud(ctx, game);
+    else {
+      drawBackglass(ctx, game);
+      drawMissions(ctx, game);
+    }
     const [sx, sy] = shakeOffset(game.shake, game.time);
     ctx.save();
-    ctx.translate(TABLE_X + sx, sy);
+    if (follow) applyFollow(ctx, world, game, cam, sx, sy);
+    else ctx.translate(TABLE_X + sx, sy);
     ctx.drawImage(art, 0, 0, 520, 800);
     washZone(ctx, game);
     shimmer(ctx, game.time);
     drawPosts(ctx);
     drawPlunger(ctx, world.plunger);
     drawSaucer(ctx, game);
-    drawInserts(ctx, game.lamps());
     drawSlingGlow(ctx, world.slings);
     drawBumpers(ctx, world.bumpers, game.time);
+    drawInserts(ctx, game.lamps());
     for (let i = 0; i < world.flippers.length; i++) drawFlipper(ctx, world.flippers[i]);
     const balls = world.balls;
     drainGlow(ctx, balls);
@@ -77,7 +84,7 @@ export function createRenderer(canvas, game, world) {
     drawBanner(ctx, game);
     if (debug) drawDebug(ctx, world);
     ctx.restore();
-    frameTable(ctx);
+    if (!follow) frameTable(ctx);
     drawOverlays(ctx, game);
     ctx.restore();
     const status = document.getElementById('status');
@@ -109,12 +116,80 @@ function frameTable(ctx) {
   ctx.restore();
 }
 
-function washZone(ctx, game) {
-  const tint = ZONES[game.zoneIndex()]?.tint || COLOR.cyan;
+function applyFollow(ctx, world, game, cam, sx, sy) {
+  const look = cameraLook(world);
+  if (game.scripted || cam.x == null) {
+    cam.x = look.x;
+    cam.y = look.y;
+  } else {
+    cam.x += (look.x - cam.x) * 0.16;
+    cam.y += (look.y - cam.y) * 0.16;
+  }
+  const z = 1.7;
+  const hud = 48;
+  const playH = 800 - hud;
+  ctx.beginPath();
+  ctx.rect(0, hud, 1280, playH);
+  ctx.clip();
+  const destX = (1280 - 520 * z) / 2;
+  let destY = hud + playH * 0.34 - cam.y * z;
+  const minY = hud + playH - 800 * z;
+  if (destY < minY) destY = minY;
+  if (destY > hud) destY = hud;
+  ctx.translate(destX + sx, destY + sy);
+  ctx.scale(z, z);
+}
+
+function cameraLook(world) {
+  let x = 0;
+  let y = 0;
+  let n = 0;
+  const balls = world.balls;
+  for (let i = 0; i < balls.length; i++) {
+    if (!balls[i].alive) continue;
+    x += balls[i].x;
+    y += balls[i].y;
+    n += 1;
+  }
+  if (!n) return { x: 260, y: 520 };
+  return { x: x / n, y: Math.min(640, y / n + 120) };
+}
+
+function drawHud(ctx, game) {
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = rgba(tint, 0.05);
+  ctx.fillStyle = 'rgba(4, 10, 24, 0.94)';
+  ctx.fillRect(0, 0, 1280, 48);
+  ctx.fillStyle = '#ffd27a';
+  ctx.font = `900 28px ${FONT_BLACK}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(formatScore(game.displayScore), 18, 24);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#f7fdff';
+  ctx.font = `700 18px ${FONT}`;
+  const mode = game.multiball ? 'LEVIATHAN' : game.zoneLabel().toUpperCase();
+  ctx.fillText(`BALL ${Math.min(3, game.ball)}/3    ${mode}    BONUS x${game.bonusMult}`, 1260, 24);
+  ctx.restore();
+}
+
+function washZone(ctx, game) {
+  const index = game.zoneIndex();
+  const tint = ZONES[index]?.tint || COLOR.cyan;
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = rgba(tint, 0.42);
   ctx.fillRect(0, 0, 520, 800);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = rgba(tint, 0.16);
+  ctx.fillRect(0, 0, 520, 800);
+  if (index === 4) {
+    ctx.fillStyle = 'rgba(255, 90, 40, 0.9)';
+    for (let i = 0; i < 8; i++) {
+      ctx.beginPath();
+      ctx.arc(48 + i * 58, 140 + ((i * 97) % 520), 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   ctx.restore();
 }
 
@@ -150,7 +225,12 @@ function drawPosts(ctx) {
 function drawPlunger(ctx, plunger) {
   const tip = PLUNGER.restY + plunger.pull * 40;
   ctx.save();
-  ctx.strokeStyle = '#9fb4c4';
+  ctx.fillStyle = 'rgba(4, 10, 20, 0.85)';
+  ctx.fillRect(470, 600, 7, 96);
+  ctx.fillStyle = COLOR.amber;
+  const fill = 96 * plunger.pull;
+  ctx.fillRect(470, 696 - fill, 7, fill);
+  ctx.strokeStyle = '#c5d6e2';
   ctx.lineWidth = 3;
   ctx.beginPath();
   let y = tip + 18;
@@ -192,60 +272,63 @@ function drawSaucer(ctx, game) {
 function drawPearls(ctx, pearls) {
   for (let i = 0; i < pearls.length; i++) {
     const p = pearls[i];
+    const w = 16;
+    const h = 20;
     ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.ang || 0);
     if (!p.up) {
-      ctx.fillStyle = 'rgba(8, 14, 28, 0.85)';
-      ctx.strokeStyle = 'rgba(255, 181, 71, 0.85)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(p.x - 9, p.y - 14, 18, 28, 6) : ctx.rect(p.x - 9, p.y - 14, 18, 28);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255, 220, 190, 0.9)';
-      ctx.beginPath();
-      ctx.ellipse(p.x + 10, p.y + 10, 5, 4, 0.4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = 'rgba(4, 8, 16, 0.92)';
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.strokeStyle = 'rgba(255, 181, 71, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-w / 2, -h / 2, w, h);
     } else {
-      const g = ctx.createRadialGradient(p.x - 4, p.y - 5, 1, p.x, p.y, 12);
-      g.addColorStop(0, '#fff');
-      g.addColorStop(0.45, '#ffe1c4');
-      g.addColorStop(1, '#c47a4a');
+      const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      g.addColorStop(0, '#ffe6c2');
+      g.addColorStop(0.45, '#ffb15a');
+      g.addColorStop(1, '#a85a28');
       ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = p.flash > 0.2 ? '#fff' : '#ffb547';
-      ctx.stroke();
-      if (p.flash > 0) glow(ctx, p.x, p.y, 28, COLOR.amber, p.flash);
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = p.flash > 0.2 ? '#fff' : '#ffd27a';
+      ctx.strokeRect(-w / 2, -h / 2, w, h);
+      ctx.fillStyle = '#3a1808';
+      ctx.font = `900 11px ${FONT_BLACK}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.letter || '', 0, 1);
     }
     ctx.restore();
+    if (p.up && p.flash > 0) glow(ctx, p.x, p.y, 26, COLOR.amber, p.flash);
   }
 }
 
 function drawAnglers(ctx, anglers) {
   for (let i = 0; i < anglers.length; i++) {
     const a = anglers[i];
+    const w = a.w || 16;
+    const h = a.h || 26;
     ctx.save();
     ctx.translate(a.x, a.y);
-    roundRect(ctx, -10, -16, 20, 32, 6);
-    ctx.fillStyle = a.lit || a.flash > 0 ? '#ffb547' : '#12304a';
+    ctx.rotate(a.ang || 0);
+    roundRect(ctx, -w / 2, -h / 2, w, h, 3);
+    ctx.fillStyle = a.lit || a.flash > 0 ? '#ffb547' : '#16324e';
     ctx.fill();
-    ctx.strokeStyle = a.lit ? '#fff' : rgba(COLOR.cyan, 0.7);
+    ctx.strokeStyle = a.lit ? '#fff' : rgba(COLOR.amber, 0.85);
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = a.lit ? '#fff' : COLOR.amber;
     ctx.beginPath();
-    ctx.arc(0, -6, 4, 0, Math.PI * 2);
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.strokeStyle = a.lit ? '#fff' : COLOR.danger;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.4, 0, Math.PI * 2);
+    ctx.fillStyle = a.lit ? '#fff' : COLOR.danger;
     ctx.fill();
     ctx.restore();
     if (a.flash > 0) glow(ctx, a.x, a.y, 26, COLOR.amber, a.flash);
   }
-  ctx.save();
-  ctx.font = `700 11px ${FONT}`;
-  ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(220, 245, 250, 0.8)';
-  ctx.fillText('ANGLER', anglers[0].x, anglers[0].y - 24);
-  ctx.restore();
 }
 
 function drawSpinner(ctx, sp) {
@@ -278,19 +361,19 @@ function drawSpinner(ctx, sp) {
 }
 
 function drawSlingGlow(ctx, state) {
-  if (state.l > 0.02) slingTri(ctx, 116, 588, 178, 654, 90, 656, state.l);
-  if (state.r > 0.02) slingTri(ctx, 404, 588, 342, 654, 430, 656, state.r);
+  if (state.l > 0.02) slingTri(ctx, SLING_L, state.l);
+  if (state.r > 0.02) slingTri(ctx, SLING_R, state.r);
 }
 
-function slingTri(ctx, x1, y1, x2, y2, x3, y3, a) {
+function slingTri(ctx, pts, a) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = Math.min(1, a);
   ctx.fillStyle = COLOR.cyan;
   ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.lineTo(x3, y3);
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  ctx.lineTo(pts[1][0], pts[1][1]);
+  ctx.lineTo(pts[2][0], pts[2][1]);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
@@ -319,17 +402,17 @@ function drawBumpers(ctx, bumpers, time) {
     }
     const hot = b.flash > 0.05;
     const g = ctx.createRadialGradient(b.x - 8, b.y - 10, 4, b.x, b.y, b.r);
-    g.addColorStop(0, hot ? '#fff' : '#d9fff8');
-    g.addColorStop(0.35, hot ? '#ffd0f4' : COLOR.cyan);
-    g.addColorStop(1, COLOR.magenta);
+    g.addColorStop(0, hot ? '#b8fff4' : '#d7fff8');
+    g.addColorStop(0.42, hot ? '#2ec8ea' : '#3ad0e4');
+    g.addColorStop(1, hot ? '#c026b8' : '#7a2288');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = hot ? '#fff' : rgba(COLOR.cyan, 0.9);
+    ctx.strokeStyle = hot ? '#d8fff6' : rgba(COLOR.cyan, 0.9);
     ctx.stroke();
-    glow(ctx, b.x, b.y, b.r * (hot ? 2.4 : 1.5), hot ? '#ff3fd8' : COLOR.cyan, hot ? 0.9 : 0.35);
+    glow(ctx, b.x, b.y, b.r * (hot ? 1.7 : 1.35), hot ? '#ff3fd8' : COLOR.cyan, hot ? 0.4 : 0.28);
     if (b.pulse > 0.05) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = `rgba(255,255,255,${b.pulse})`;
@@ -357,10 +440,6 @@ function drainGlow(ctx, balls) {
   ctx.beginPath();
   ctx.ellipse(260, 782, 90, 28, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.font = '900 18px "Arial Black","Trebuchet MS",Impact,sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = COLOR.danger;
-  ctx.fillText('DRAIN', 260, 796);
   ctx.restore();
 }
 

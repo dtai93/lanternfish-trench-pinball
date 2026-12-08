@@ -6,6 +6,17 @@ export function formatScore(n) {
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
+/** Short award for an insert: 2750000 → "2.75M", 60000 → "60K". */
+export function brief(n) {
+  const v = Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
+  if (v >= 1000000) {
+    const s = (v / 1000000).toFixed(v >= 10000000 ? 0 : 2).replace(/\.?0+$/, '');
+    return `${s}M`;
+  }
+  if (v >= 1000) return `${Math.round(v / 1000)}K`;
+  return String(v);
+}
+
 export function basePoints(kind, game) {
   switch (kind) {
     case 'bumper': return SCORE.bumper * game.jellyLevel;

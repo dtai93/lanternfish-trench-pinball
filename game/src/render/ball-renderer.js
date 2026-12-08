@@ -10,7 +10,7 @@ export function drawBall(ctx, ball) {
   ctx.ellipse(ball.x + elev * 0.35, ball.y + elev, ball.r * 0.95, ball.r * 0.42, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
-  if (speed > 180 && ball.trail.length > 1) {
+  if (speed > 120 && ball.trail.length > 1) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < ball.trail.length; i++) {
@@ -51,10 +51,15 @@ export function drawBall(ctx, ball) {
   ctx.ellipse(ball.x, ball.y, r * 0.55, r * 0.22, spin, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(4, 10, 18, 0.9)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(ball.x, ball.y, r - 0.4, 0, Math.PI * 2);
+  ctx.arc(ball.x, ball.y, r - 0.6, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(ball.x - r * 0.28, ball.y - r * 0.32, r * 0.28, 0.6, 2.2);
   ctx.stroke();
   void COLOR;
 }

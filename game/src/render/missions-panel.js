@@ -40,7 +40,7 @@ export function drawMissions(ctx, game) {
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = s.lit ? '#fff' : rgba(COLOR.cyan, 0.45);
     ctx.stroke();
-    ctx.font = `700 13px ${FONT}`;
+    ctx.font = `700 15px ${FONT}`;
     ctx.fillStyle = s.lit ? COLOR.white : 'rgba(180, 210, 220, 0.62)';
     ctx.textAlign = 'left';
     ctx.fillText(s.name, 954, y);
@@ -68,7 +68,7 @@ export function drawMissions(ctx, game) {
     '/  / RIGHT SHIFT   right flipper',
     'SPACE / DOWN      plunge',
     'X  C  UP          nudge',
-    'P pause   M mute   click to dive',
+    'P pause   M mute   V camera',
   ];
   for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], 932, 668 + i * 18);
   ctx.restore();
@@ -104,9 +104,9 @@ function chip(ctx, x, y, w, h, k, v, color) {
   ctx.font = `700 11px ${FONT}`;
   ctx.fillStyle = 'rgba(200,230,235,0.75)';
   ctx.fillText(k, x + w / 2, y + 18);
-  ctx.font = `900 16px ${FONT_BLACK}`;
+  ctx.font = `900 20px ${FONT_BLACK}`;
   ctx.fillStyle = color;
-  ctx.fillText(v, x + w / 2, y + 38);
+  ctx.fillText(v, x + w / 2, y + 40);
 }
 
 function glass(ctx, x, y, w, h) {

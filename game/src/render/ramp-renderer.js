@@ -24,8 +24,8 @@ function drawOne(ctx, ramp, width, lit, color, time, shadowX, shadowY) {
   g.addColorStop(1, rgba(COLOR.cyan, lit ? 0.22 : 0.08));
   ctx.fillStyle = g;
   ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = rgba(color, lit ? 0.95 : 0.35);
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = rgba(color, lit ? 0.95 : 0.45);
   ctx.stroke();
   ctx.restore();
 
@@ -49,6 +49,19 @@ function drawOne(ctx, ramp, width, lit, color, time, shadowX, shadowY) {
     ctx.fill();
     ctx.restore();
   }
+  ctx.restore();
+  const name = ramp.id === 'kelp' ? 'KELP RAMP' : 'LEVIATHAN';
+  const p = samplePath(path, 8);
+  ctx.save();
+  ctx.font = '900 12px "Arial Black","Trebuchet MS",Impact,sans-serif';
+  ctx.textAlign = 'center';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(4,8,18,0.92)';
+  ctx.fillStyle = color;
+  const lx = p.x + (ramp.id === 'kelp' ? 28 : 26);
+  const ly = p.y + (ramp.id === 'kelp' ? 22 : -16);
+  ctx.strokeText(name, lx, ly);
+  ctx.fillText(name, lx, ly);
   ctx.restore();
 }
 

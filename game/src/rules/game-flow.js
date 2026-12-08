@@ -8,7 +8,7 @@ import { noteCombo, tickCombo } from './combos.js';
 import { addDepth, depthFromShot, zoneIndex as zoneAt, zoneName } from './depth-ladder.js';
 import { completedMissions, missionRows, syncMissions } from './missions.js';
 import { awardJackpot, lockOne, startMultiball } from './multiball.js';
-import { basePoints, formatScore, superValue } from './scoring.js';
+import { basePoints, brief, formatScore, superValue } from './scoring.js';
 import { nudgeTable, tickTilt } from './tilt.js';
 import { insertScore, qualifies } from '../storage/high-scores.js';
 import { kickbackSaves, tickKickback } from '../table/kickback.js';
@@ -133,7 +133,25 @@ export class GameFlow {
       kick: !!this.kickback,
       jack: !!(this.multiball || this.hadal),
       super: !!((this.multiball && this.jackpotsHit >= 3) || this.hadal),
+      pearl: true,
+      zone: this.zoneIndex(),
+      bonus: this.bonusMult,
+      missions: this.rows().map((row) => row.done),
+      hot: this.laneHot,
+      values: this.arrowValues(),
       chase: this.mode === 'attract' ? Math.floor(this.time * 5) % 8 : -1,
+    };
+  }
+
+  /** Current award printed on each shot arrow. */
+  arrowValues() {
+    const jack = this.multiball || this.hadal;
+    return {
+      kelp: brief(jack ? this.jackpot : basePoints('ramp', this)),
+      loop: brief(jack ? this.jackpot : basePoints('loop', this)),
+      wreck: this.lockLit ? 'LOCK' : brief(basePoints('saucer', this)),
+      angler: this.kickback ? 'SAVE' : brief(basePoints('target', this)),
+      pearl: brief(basePoints('target', this)),
     };
   }
 
@@ -433,7 +451,7 @@ export class GameFlow {
     if (!this.tilted && saveIsHot(this)) {
       ball.alive = false;
       this.say('SHOOT AGAIN');
-      if (this.multiball) this.world.ejectBall(486, 220, 0, -980);
+      if (this.multiball) this.world.ejectBall(488, 220, 0, -980);
       else this.world.spawnPlungerBall();
       this.bus.emit('sfx', 'saucer');
       return;
