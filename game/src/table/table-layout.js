@@ -70,7 +70,7 @@ export const ANGLER_SPEC = [
  * arch, then a wire habitrail (after the crest) feeds the left inlane.
  * Leviathan climbs the right wall over the top-right arch, then a wire
  * habitrail feeds the right inlane. Both stay off the centre toys.
- * Crest is point index 7. Ramp plastics are about 37 units wide.
+ * Crest is point index 7. The painted mouth is about 46 units wide.
  */
 export const KELP_PTS = [
   [156, 500], [132, 430], [104, 350], [80, 270], [78, 200], [104, 140], [142, 96], [176, 80],
@@ -142,11 +142,9 @@ export const POSTS = [
 ];
 
 export const INSERTS = [
-  { id: 'kelp', x: 230, y: 392, label: 'KELP', kind: 'arrow', r: 11, rot: -2.35 },
-  { id: 'loop', x: 318, y: 548, label: 'LOOP', kind: 'arrow', r: 11, rot: -0.7 },
-  { id: 'wreck', x: 188, y: 430, label: 'WRECK', kind: 'arrow', r: 11, rot: 0.05 },
-  { id: 'angler', x: 308, y: 348, label: 'ANGLER', kind: 'arrow', r: 11, rot: 0.35 },
-  { id: 'pearl', x: 214, y: 548, label: 'PEARL', kind: 'arrow', r: 11, rot: -0.4 },
+  { id: 'wreck', x: 236, y: 390, label: 'WRECK', kind: 'arrow', r: 11, rot: -0.6, cap: 'above' },
+  { id: 'angler', x: 308, y: 348, label: 'ANGLER', kind: 'arrow', r: 11, rot: 0.35, cap: 'above' },
+  { id: 'pearl', x: 292, y: 572, label: 'PEARL', kind: 'arrow', r: 11, rot: -1.7, cap: 'above' },
   { id: 'd', x: 168, y: 142, label: 'D', kind: 'round', r: 14 },
   { id: 'i', x: 236, y: 134, label: 'I', kind: 'round', r: 14 },
   { id: 'v', x: 304, y: 142, label: 'V', kind: 'round', r: 14 },

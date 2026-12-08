@@ -64,10 +64,10 @@ export function createRenderer(canvas, game, world) {
     ctx.drawImage(art, 0, 0, 520, 800);
     washZone(ctx, game);
     shimmer(ctx, game.time);
+    drawSlingshots(ctx, world.slings);
     drawPosts(ctx);
     drawPlunger(ctx, world.plunger);
     drawSaucer(ctx, game);
-    drawSlingGlow(ctx, world.slings);
     drawBumpers(ctx, world.bumpers, game.time);
     drawInserts(ctx, game.lamps());
     for (let i = 0; i < world.flippers.length; i++) drawFlipper(ctx, world.flippers[i]);
@@ -218,8 +218,13 @@ function shimmer(ctx, time) {
 }
 
 function drawPosts(ctx) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, 520, 768);
+  ctx.clip();
   for (let i = 0; i < POSTS.length; i++) {
     const p = POSTS[i];
+    if (p.y > 768) continue;
     const g = ctx.createRadialGradient(p.x - 2, p.y - 2, 1, p.x, p.y, p.r);
     g.addColorStop(0, '#f4ffff');
     g.addColorStop(0.5, '#8fb4c4');
@@ -232,6 +237,7 @@ function drawPosts(ctx) {
     ctx.strokeStyle = '#d23a4a';
     ctx.stroke();
   }
+  ctx.restore();
 }
 
 function drawPlunger(ctx, plunger) {
@@ -247,7 +253,7 @@ function drawPlunger(ctx, plunger) {
   ctx.beginPath();
   let y = tip + 18;
   ctx.moveTo(PLUNGER.x, y);
-  while (y < 782) {
+  while (y < 766) {
     ctx.lineTo(PLUNGER.x + 7, y + 4);
     ctx.lineTo(PLUNGER.x - 7, y + 8);
     y += 8;
@@ -348,17 +354,17 @@ function drawAnglers(ctx, anglers) {
     if (a.flash > 0) glow(ctx, a.x, a.y, 26, COLOR.amber, a.flash);
   }
   if (!anglers.length) return;
-  let top = anglers[0];
-  for (let i = 1; i < anglers.length; i++) if (anglers[i].y < top.y) top = anglers[i];
+  let left = anglers[0];
+  for (let i = 1; i < anglers.length; i++) if (anglers[i].x < left.x) left = anglers[i];
   ctx.save();
   ctx.font = `900 13px ${FONT_BLACK}`;
-  ctx.textAlign = 'left';
+  ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
   ctx.strokeStyle = 'rgba(2,6,16,0.92)';
   ctx.fillStyle = COLOR.amber;
-  ctx.strokeText('ANGLER', top.x + 20, top.y - 16);
-  ctx.fillText('ANGLER', top.x + 20, top.y - 16);
+  ctx.strokeText('ANGLER', left.x - 14, left.y - 22);
+  ctx.fillText('ANGLER', left.x - 14, left.y - 22);
   ctx.restore();
 }
 
@@ -391,22 +397,57 @@ function drawSpinner(ctx, sp) {
   ctx.restore();
 }
 
-function drawSlingGlow(ctx, state) {
-  if (state.l > 0.02) slingTri(ctx, SLING_L, state.l);
-  if (state.r > 0.02) slingTri(ctx, SLING_R, state.r);
+function drawSlingshots(ctx, state) {
+  paintSling(ctx, SLING_L, COLOR.teal, state.l || 0);
+  paintSling(ctx, SLING_R, COLOR.magenta, state.r || 0);
 }
 
-function slingTri(ctx, pts, a) {
+/** Clear glass triangle, white rubber on the inner edge, flash on a hit. */
+function paintSling(ctx, pts, color, flash) {
+  const apex = pts[0];
+  const outer = pts[1];
+  const inner = pts[2];
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = Math.min(1, a);
-  ctx.fillStyle = COLOR.cyan;
   ctx.beginPath();
-  ctx.moveTo(pts[0][0], pts[0][1]);
-  ctx.lineTo(pts[1][0], pts[1][1]);
-  ctx.lineTo(pts[2][0], pts[2][1]);
+  ctx.moveTo(apex[0], apex[1]);
+  ctx.lineTo(outer[0], outer[1]);
+  ctx.lineTo(inner[0], inner[1]);
   ctx.closePath();
+  const g = ctx.createLinearGradient(apex[0], apex[1], (outer[0] + inner[0]) / 2, (outer[1] + inner[1]) / 2);
+  g.addColorStop(0, rgba(color, 0.42));
+  g.addColorStop(0.45, 'rgba(232, 250, 255, 0.62)');
+  g.addColorStop(1, rgba(color, 0.3));
+  ctx.fillStyle = g;
   ctx.fill();
+  if (flash > 0.04) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(0.9, flash);
+    ctx.fillStyle = '#f7fdff';
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = flash > 0.04 ? 22 : 12;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = rgba(color, 0.98);
+  ctx.stroke();
+  ctx.restore();
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(apex[0], apex[1]);
+  ctx.lineTo(inner[0], inner[1]);
+  ctx.strokeStyle = 'rgba(6, 12, 22, 0.88)';
+  ctx.lineWidth = 10;
+  ctx.stroke();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 6.5;
+  ctx.stroke();
+  ctx.strokeStyle = rgba(color, 1);
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
   ctx.restore();
 }
 

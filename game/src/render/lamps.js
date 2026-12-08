@@ -145,12 +145,12 @@ function drawZoneTitle(ctx) {
   ctx.save();
   ctx.font = `900 13px ${FONT_BLACK}`;
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'bottom';
+  ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
   ctx.strokeStyle = 'rgba(2,6,16,0.9)';
   ctx.fillStyle = '#ffe1a8';
-  ctx.strokeText('ZONE', 252, 156);
-  ctx.fillText('ZONE', 252, 156);
+  ctx.strokeText('ZONE', 186, 178);
+  ctx.fillText('ZONE', 186, 178);
   ctx.restore();
 }
 

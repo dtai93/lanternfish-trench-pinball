@@ -4,8 +4,8 @@ import { buildPath, samplePath, stepRampBall } from '../physics/ramp-path.js';
 import { KELP_PTS, LOOP_PTS, PLUNGER, RAMP_CREST, SKILL_PTS } from './table-layout.js';
 
 export function createRamps() {
-  const kelp = makeShot('kelp', KELP_PTS, 0.64, 'KELP RAMP', 124, 478);
-  const loop = makeShot('loop', LOOP_PTS, 0.5, 'LEVIATHAN', 300, 300);
+  const kelp = makeShot('kelp', KELP_PTS, 0.64, 'KELP RAMP', 78, 464);
+  const loop = makeShot('loop', LOOP_PTS, 0.5, 'LEVIATHAN LOOP', 404, 558);
   const skill = { id: 'skill', path: buildPath(SKILL_PTS), slope: 0.35, drops: [], wireAt: 0 };
   const marks = [0.34, 0.62, 0.96];
   const lanes = [2, 1, 0];

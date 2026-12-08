@@ -115,7 +115,8 @@ function finalizeCover(game, world) {
   game.particles.list.length = 0;
   sprayBumper(game);
   game.popups.length = 0;
-  game.popups.push({ x: 420, y: 640, text: 'COMBO x3', life: 9, age: 0, size: 20, color: '#ff3fd8' });
+  game.popups.push({ x: 448, y: 616, text: 'COMBO x3', life: 9, age: 0, size: 18, color: '#ff3fd8' });
+  world.slings.r = 0.92;
 }
 
 function applyRamps(game, world) {
@@ -129,7 +130,7 @@ function applyRamps(game, world) {
   for (let i = 0; i < 3; i++) world.pearls[i].up = false;
   world.spinner.vel = 18;
   world.spinner.angle = 0.7;
-  putOnRamp(world, world.ramps.kelp, world.ramps.kelp.wireAt * 0.42, 480, 'kelp');
+  putOnRamp(world, world.ramps.kelp, 100, 480, 'kelp');
   world.anglers[0].lit = true;
 }
 
@@ -143,10 +144,10 @@ function finalizeRamps(game, world) {
   for (let i = 0; i < world.pearls.length; i++) world.pearls[i].up = i >= 3;
   world.spinner.vel = 16;
   let ball = world.balls.find((b) => b.role === 'kelp');
-  putOnRamp(world, world.ramps.kelp, world.ramps.kelp.wireAt * 0.42, 480, 'kelp', ball);
+  putOnRamp(world, world.ramps.kelp, 100, 480, 'kelp', ball);
   game.popups.length = 0;
   game.popups.push({
-    x: 300, y: 250, text: 'KELP RAMP +60,000', life: 9, age: 0, size: 24, color: '#ffb547',
+    x: 250, y: 640, text: 'KELP RAMP\n+60,000', life: 9, age: 0, size: 22, color: '#ffb547',
   });
 }
 
