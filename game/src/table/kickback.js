@@ -4,10 +4,10 @@ export function kickbackSaves(ball, game) {
   if (!game.kickback || game.tilted) return false;
   ball.captured = null;
   ball.ramp = null;
-  ball.x = 70;
-  ball.y = 640;
-  ball.vx = 160;
-  ball.vy = -1040;
+  ball.x = 54;
+  ball.y = 690;
+  ball.vx = 30;
+  ball.vy = -980;
   ball.cd.drain = 0.35;
   game.kickback = false;
   game.kickFlash = 1;

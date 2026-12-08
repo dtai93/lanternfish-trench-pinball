@@ -1,10 +1,12 @@
 /** Five pearl drop targets. The bank resets shortly after the last one falls. */
 import { REST } from '../config.js';
 import { sensorReady } from '../physics/ball-body.js';
-import { hitCircle } from '../physics/collision.js';
+import { hitBox } from '../physics/collision.js';
 
 export function createPearls(spec) {
-  return spec.map((p) => ({ x: p.x, y: p.y, up: true, flash: 0 }));
+  return spec.map((p) => ({
+    x: p.x, y: p.y, w: p.w || 16, h: p.h || 28, ang: p.ang || 0, letter: p.letter || '', up: true, flash: 0,
+  }));
 }
 
 export function collidePearls(ball, pearls, game) {
@@ -14,7 +16,7 @@ export function collidePearls(ball, pearls, game) {
   for (let i = 0; i < pearls.length; i++) {
     const p = pearls[i];
     if (!p.up) continue;
-    const hit = hitCircle(ball, p.x, p.y, 13, REST.rubber, 0.2);
+    const hit = hitBox(ball, p.x, p.y, p.w / 2, p.h / 2, p.ang, REST.rubber, 0.2);
     if (!hit || hit.speed < 40) continue;
     if (!sensorReady(ball, 'pearl' + i, 0.2)) continue;
     p.up = false;

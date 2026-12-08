@@ -1,6 +1,6 @@
-/** Top D-I-V lanes and the two inlane switches. */
+/** Top D-I-V lanes, inlanes, and the two outlane switches. */
 import { sensorReady } from '../physics/ball-body.js';
-import { INLANES, LANES } from './table-layout.js';
+import { INLANES, LANES, OUTLANES } from './table-layout.js';
 
 export function senseLanes(ball, game) {
   if (ball.ramp || ball.captured) return;
@@ -21,16 +21,23 @@ export function senseLanes(ball, game) {
       }
     }
   }
+  for (let i = 0; i < OUTLANES.length; i++) {
+    const lane = OUTLANES[i];
+    if (Math.abs(ball.x - lane.x) < 28 && Math.abs(ball.y - lane.y) < 26) {
+      if (sensorReady(ball, lane.id, 0.45)) {
+        game.onContact({ type: 'outlane', x: lane.x, y: lane.y, id: lane.id });
+      }
+    }
+  }
 }
 
-/** Where a ball in the open bottom has left the playfield. */
 /** Outlanes, the center trench, or a ball that has fallen off the bottom. */
 export function drainWhere(ball) {
-  if (ball.ramp || ball.captured || ball.y < 758) return null;
-  if (ball.x > 468) return ball.y > 805 ? 'bottom' : null;
-  if (ball.x < 108) return 'left';
-  if (ball.x > 414) return 'right';
-  if (ball.x >= 205 && ball.x <= 315) return 'center';
-  if (ball.y > 796) return 'bottom';
+  if (ball.ramp || ball.captured || ball.y < 752) return null;
+  if (ball.x > 468) return ball.y > 830 ? 'bottom' : null;
+  if (ball.x < 128) return 'left';
+  if (ball.x > 396) return 'right';
+  if (ball.x >= 200 && ball.x <= 320) return 'center';
+  if (ball.y > 800) return 'bottom';
   return null;
 }

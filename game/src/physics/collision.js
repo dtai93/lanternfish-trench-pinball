@@ -69,6 +69,47 @@ export function hitSegment(ball, x1, y1, x2, y2, rad, e, mu, svx = 0, svy = 0) {
   return { nx, ny, speed, cx, cy };
 }
 
+/**
+ * Oriented box. `ang` rotates the box's local x axis in world space.
+ * A ball already inside is pushed out through the nearest face.
+ */
+export function hitBox(ball, cx, cy, hw, hh, ang, e, mu) {
+  const ca = Math.cos(ang);
+  const sa = Math.sin(ang);
+  const dx = ball.x - cx;
+  const dy = ball.y - cy;
+  const lx = dx * ca + dy * sa;
+  const ly = -dx * sa + dy * ca;
+  const qx = Math.max(-hw, Math.min(hw, lx));
+  const qy = Math.max(-hh, Math.min(hh, ly));
+  let nx = lx - qx;
+  let ny = ly - qy;
+  let d = Math.hypot(nx, ny);
+  let pen;
+  if (d >= ball.r) return null;
+  if (d < 1e-6) {
+    const px = hw - Math.abs(lx);
+    const py = hh - Math.abs(ly);
+    if (px < py) {
+      nx = lx < 0 ? -1 : 1;
+      ny = 0;
+      pen = ball.r + px;
+    } else {
+      nx = 0;
+      ny = ly < 0 ? -1 : 1;
+      pen = ball.r + py;
+    }
+  } else {
+    nx /= d;
+    ny /= d;
+    pen = ball.r - d;
+  }
+  const wx = nx * ca - ny * sa;
+  const wy = nx * sa + ny * ca;
+  const speed = bounce(ball, wx, wy, pen, e, mu, 0, 0);
+  return { nx: wx, ny: wy, speed };
+}
+
 /** Solid circle (post, bumper shell, standup). */
 export function hitCircle(ball, cx, cy, r, e, mu) {
   let dx = ball.x - cx;

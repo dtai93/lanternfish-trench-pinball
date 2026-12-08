@@ -84,6 +84,9 @@ export class GameFlow {
     this.overT = 0;
     this.anglerHits = 0;
     this.missionDone = { jellies: false, pearls: false, kelp: false, loops: false, wreck: false };
+    this.follow = false;
+    this.laneHot = {};
+    this.stats = emptyStats();
     if (toAttract) this.mode = 'attract';
   }
 
@@ -174,8 +177,9 @@ export class GameFlow {
     }
     if (controls.consume('pause') && this.mode !== 'attract') this.paused = !this.paused;
     if (this.paused) return;
+    if (controls.consume('cam')) this.follow = !this.follow;
     if (this.mode === 'initials') return;
-    if (controls.consume('start')) {
+    if (controls.consume('start') || controls.consume('click')) {
       if (this.mode === 'attract' || this.mode === 'over') this.start();
     }
   }
@@ -187,6 +191,8 @@ export class GameFlow {
     this.messageT = Math.max(0, this.messageT - dt);
     this.bannerT = Math.max(0, this.bannerT - dt);
     if (this.bannerT <= 0 && !(this.multiball || this.hadal)) this.banner = '';
+    const hot = this.laneHot;
+    for (const key in hot) hot[key] = Math.max(0, hot[key] - dt);
     this.flash = Math.max(0, this.flash - dt * 0.8);
     this.shake = Math.max(0, this.shake - dt * 8);
     this.particles.tick(dt);
@@ -257,6 +263,8 @@ export class GameFlow {
   }
 
   onContact(evt) {
+    tally(this, evt);
+    if (evt.id && (evt.type === 'inlane' || evt.type === 'outlane')) this.laneHot[evt.id] = 1.4;
     this.feedback(evt);
     if (this.scripted) return;
     if (this.mode !== 'play' && this.mode !== 'plunge') return;
@@ -431,6 +439,8 @@ export class GameFlow {
       return;
     }
     ball.alive = false;
+    const side = where === 'left' || where === 'right' || where === 'center' ? where : 'bottom';
+    if (this.stats) this.stats.drain[side] = (this.stats.drain[side] || 0) + 1;
     this.bus.emit('sfx', 'drain');
     this.flash = Math.max(this.flash, 0.25);
     if (this.world.liveCount() <= 0) this.endBall();
@@ -511,6 +521,35 @@ export class GameFlow {
     };
     if (sfx[evt.type]) this.bus.emit('sfx', sfx[evt.type]);
   }
+}
+
+function emptyStats() {
+  return {
+    drain: { left: 0, center: 0, right: 0, bottom: 0 },
+    leaks: 0,
+    stuck: 0,
+    maxSpeed: 0,
+    bumper: 0,
+    sling: 0,
+    spinner: 0,
+    ramp: 0,
+    rampFail: 0,
+    loop: 0,
+    saucer: 0,
+    pearl: 0,
+    angler: 0,
+    lane: 0,
+  };
+}
+
+function tally(game, evt) {
+  const stats = game.stats;
+  if (!stats) return;
+  const key = {
+    bumper: 'bumper', sling: 'sling', spinner: 'spinner', ramp: 'ramp', 'ramp-back': 'rampFail',
+    loop: 'loop', saucer: 'saucer', pearl: 'pearl', angler: 'angler', rollover: 'lane', inlane: 'lane', outlane: 'lane',
+  }[evt.type];
+  if (key) stats[key] += 1;
 }
 
 export { formatScore, startMultiball, awardJackpot };

@@ -1,7 +1,9 @@
 /** Fixed-step table: flippers, walls, devices, ramps, and ball-to-ball hits. */
+import { MAX_SPEED } from '../config.js';
+import { clampSpeed } from '../core/vector.js';
 import { createBall, coolBall, integrateBall, pushTrail } from './ball-body.js';
 import { separateBalls } from './collision.js';
-import { createFlipper, hitFlipper, stepFlipper } from './flipper-body.js';
+import { createFlipper, flipperEnds, hitFlipper, stepFlipper } from './flipper-body.js';
 import { collideBumpers, createBumpers, tickBumpers } from '../table/bumpers.js';
 import { collidePearls, createPearls, tickPearls } from '../table/drop-targets.js';
 import { catchPlungerLane, createPlunger, updatePlunger } from '../table/plunger.js';
@@ -59,6 +61,7 @@ export class PhysicsWorld {
   spawnPlungerBall() {
     const ball = this.addBall(PLUNGER.x, PLUNGER.restY, 0, 0);
     ball.captured = 'plunger';
+    ball.fromShot = true;
     return ball;
   }
 
@@ -115,11 +118,14 @@ export class PhysicsWorld {
         continue;
       }
       const speed = Math.hypot(ball.vx, ball.vy);
-      let slices = Math.ceil((speed * dt) / (ball.r / 3));
+      if (game.stats && speed > game.stats.maxSpeed) game.stats.maxSpeed = speed;
+      let slices = Math.ceil((speed * dt) / (ball.r * 0.45));
       if (!Number.isFinite(slices) || slices < 1) slices = 1;
-      if (slices > 10) slices = 10;
+      if (slices > 8) slices = 8;
       const h = dt / slices;
       for (let s = 0; s < slices; s++) {
+        ball.sx = ball.x;
+        ball.sy = ball.y;
         integrateBall(ball, h);
         collideWalls(ball);
         for (let f = 0; f < this.flippers.length; f++) hitFlipper(ball, this.flippers[f]);
@@ -127,6 +133,9 @@ export class PhysicsWorld {
         collideSlingshots(ball, this.slings, game);
         collidePearls(ball, this.pearls, game);
         collideAnglers(ball, this.anglers, game);
+        const capped = clampSpeed(ball.vx, ball.vy, MAX_SPEED);
+        ball.vx = capped[0];
+        ball.vy = capped[1];
         saucerPull(ball, h);
         if (ball.captured) break;
       }
@@ -146,7 +155,8 @@ export class PhysicsWorld {
           game.onDrain(ball, where);
         }
       }
-      if (ball.y > 830 || ball.x < -40 || ball.x > 560) {
+      noteBall(ball, this, game, dt);
+      if (ball.y > 830 || ball.x < -30 || ball.x > 548) {
         if (!ball.ramp) game.onDrain(ball, 'bottom');
       }
       pushTrail(ball);
@@ -156,4 +166,60 @@ export class PhysicsWorld {
     }
     this.balls = this.balls.filter((b) => b.alive);
   }
+}
+
+/** Lane launches are legal. Anything else inside the lane, or off the table, is a leak. */
+function noteBall(ball, world, game, dt) {
+  const stats = game.stats;
+  if (ball.captured === 'plunger') ball.fromShot = true;
+  if (ball.fromShot && (ball.x < PLUNGER.laneL - 14 || ball.ramp)) ball.fromShot = false;
+  if (!stats || ball.ramp) return;
+  const live = game.mode === 'play' || game.mode === 'plunge';
+  if (!live) return;
+  const inLane = ball.x > PLUNGER.laneL + 2 && ball.x < PLUNGER.laneR + 2 && ball.y > PLUNGER.gateY && ball.y < 800;
+  if (inLane && !ball.fromShot && ball.captured !== 'plunger' && !ball.leakLane) {
+    ball.leakLane = true;
+    stats.leaks += 1;
+  }
+  if ((ball.x < -4 || ball.x > 524 || ball.y < -24 || ball.y > 836) && !ball.leakOut) {
+    ball.leakOut = true;
+    stats.leaks += 1;
+  }
+  const speed = Math.hypot(ball.vx, ball.vy);
+  const parked = ball.captured === 'saucer' || ball.captured === 'plunger' || ball.captured === 'drain';
+  if (parked || speed >= 5 || cradled(ball, world)) {
+    ball.idle = 0;
+    ball.didStick = false;
+    ball.nudged = false;
+    return;
+  }
+  ball.idle = (ball.idle || 0) + dt;
+  if (ball.idle > 0.55 && !ball.nudged) {
+    ball.nudged = true;
+    ball.vx += ball.x < 260 ? 80 : -80;
+    ball.vy += 50;
+  }
+  if (ball.idle > 3 && !ball.didStick) {
+    ball.didStick = true;
+    stats.stuck += 1;
+  }
+}
+
+function cradled(ball, world) {
+  if (!world || ball.y < 640) return false;
+  const flippers = world.flippers;
+  for (let i = 0; i < flippers.length; i++) {
+    const f = flippers[i];
+    const tip = flipperEnds(f);
+    const abx = tip[0] - f.x;
+    const aby = tip[1] - f.y;
+    const ab2 = abx * abx + aby * aby || 1;
+    let t = ((ball.x - f.x) * abx + (ball.y - f.y) * aby) / ab2;
+    if (t < 0) t = 0;
+    else if (t > 1) t = 1;
+    const dx = ball.x - (f.x + abx * t);
+    const dy = ball.y - (f.y + aby * t);
+    if (dx * dx + dy * dy < 34 * 34) return true;
+  }
+  return false;
 }

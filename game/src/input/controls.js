@@ -4,7 +4,7 @@ const MAP = {
   Slash: 'right', ShiftRight: 'right',
   Space: 'plunge', ArrowDown: 'plunge',
   KeyX: 'nudgeLeft', KeyC: 'nudgeRight', ArrowUp: 'nudgeUp',
-  KeyP: 'pause', KeyM: 'mute', Enter: 'start',
+  KeyP: 'pause', KeyM: 'mute', Enter: 'start', KeyV: 'cam',
   ArrowLeft: 'leftArrow', ArrowRight: 'rightArrow',
 };
 
@@ -58,14 +58,19 @@ export function createControls(target) {
   target.addEventListener('mousedown', (e) => {
     if (e.button === 0) {
       mouse.left = true;
-      edges.add('start');
-    } else if (e.button === 2) mouse.right = true;
+      edges.add('click');
+    } else if (e.button === 2) {
+      mouse.right = true;
+    }
   });
   window.addEventListener('mouseup', (e) => {
     if (e.button === 0) mouse.left = false;
     if (e.button === 2) mouse.right = false;
   });
   target.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('contextmenu', (e) => {
+    if (e.target === target) e.preventDefault();
+  });
   window.addEventListener('blur', () => {
     held.clear();
     mouse.left = false;

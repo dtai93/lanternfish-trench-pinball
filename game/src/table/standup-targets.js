@@ -1,17 +1,19 @@
 /** Angler standup targets. Both light the left-outlane kickback. */
 import { REST } from '../config.js';
 import { sensorReady } from '../physics/ball-body.js';
-import { hitCircle } from '../physics/collision.js';
+import { hitBox } from '../physics/collision.js';
 
 export function createAnglers(spec) {
-  return spec.map((a) => ({ x: a.x, y: a.y, r: a.r, lit: false, flash: 0 }));
+  return spec.map((a) => ({
+    x: a.x, y: a.y, w: a.w || 20, h: a.h || 30, ang: a.ang || 0, lit: false, flash: 0,
+  }));
 }
 
 export function collideAnglers(ball, anglers, game) {
   if (ball.ramp || ball.captured) return;
   for (let i = 0; i < anglers.length; i++) {
     const a = anglers[i];
-    const hit = hitCircle(ball, a.x, a.y, a.r, REST.rubber, 0.22);
+    const hit = hitBox(ball, a.x, a.y, a.w / 2, a.h / 2, a.ang, REST.rubber, 0.22);
     if (!hit || hit.speed < 35) continue;
     if (!sensorReady(ball, 'angler' + i, 0.22)) continue;
     a.lit = true;

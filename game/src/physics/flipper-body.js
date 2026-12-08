@@ -14,8 +14,8 @@ export function createFlipper(spec) {
     up: spec.up,
     angle: spec.rest,
     omega: 0,
-    rise: span / 0.058,
-    fall: span / 0.13,
+    rise: span / (spec.snap || 0.055),
+    fall: span / (spec.drop || 0.13),
     flash: 0,
   };
 }
@@ -55,7 +55,7 @@ export function hitFlipper(ball, f) {
   const cy = f.y + aby * t;
   const svx = -f.omega * (cy - f.y);
   const svy = f.omega * (cx - f.x);
-  const mu = Math.abs(f.omega) < 0.4 ? 0.72 : 0.18;
+  const mu = Math.abs(f.omega) < 0.4 ? 0.78 : 0.22;
   const hit = hitSegment(ball, f.x, f.y, ex, ey, f.thick, REST.flipper, mu, svx, svy);
   if (hit && hit.speed > 40) f.flash = 1;
   return hit;

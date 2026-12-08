@@ -6,14 +6,14 @@ export const TABLE_X = 380;
 export const TABLE_W = 520;
 export const TABLE_H = 800;
 
-export const BALL_R = 9;
+export const BALL_R = 10;
 export const GRAVITY = 980;
 export const ROLL_DRAG = 26;
-export const MAX_SPEED = 1480;
+export const MAX_SPEED = 1680;
 export const STEP_HZ = 240;
 
 /** Restitution by surface. Flipper rubber is softer so a held bat can cradle. */
-export const REST = { rubber: 0.85, metal: 0.55, wood: 0.3, flipper: 0.32 };
+export const REST = { rubber: 0.85, metal: 0.55, wood: 0.3, flipper: 0.46 };
 
 export const SCORE = {
   bumper: 1000,
@@ -45,11 +45,11 @@ export const COLOR = {
 };
 
 export const ZONES = [
-  { name: 'Sunlit', depth: 0, tint: '#ffb547' },
-  { name: 'Twilight', depth: 1000, tint: '#19e3b1' },
-  { name: 'Midnight', depth: 3000, tint: '#3f7cff' },
-  { name: 'Abyssal', depth: 6000, tint: '#8a5cff' },
-  { name: 'Hadal', depth: 11000, tint: '#ff3fd8' },
+  { name: 'Sunlit', depth: 0, tint: '#2ef0e0' },
+  { name: 'Twilight', depth: 1000, tint: '#3d8cff' },
+  { name: 'Midnight', depth: 3000, tint: '#7d5cff' },
+  { name: 'Abyssal', depth: 6000, tint: '#e040ff' },
+  { name: 'Hadal', depth: 11000, tint: '#ff2a3a' },
 ];
 
 export const MISSIONS = [

@@ -28,6 +28,7 @@ export function updatePlunger(world, dt, controls) {
     plunger.pull = 0;
     plunger.flash = 1;
     ball.captured = null;
+    ball.fromShot = true;
     ball.x = PLUNGER.x;
     ball.y = PLUNGER.restY - 8;
     ball.vx = 0;
@@ -46,6 +47,7 @@ export function catchPlungerLane(ball) {
   if (ball.ramp || ball.captured) return;
   if (ball.x < PLUNGER.laneL + 6 || ball.x > PLUNGER.laneR - 4) return;
   if (ball.y > 690 && ball.vy >= -20) {
+    ball.fromShot = true;
     ball.captured = 'plunger';
     ball.vx = 0;
     ball.vy = 0;

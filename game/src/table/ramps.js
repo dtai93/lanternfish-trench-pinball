@@ -1,6 +1,6 @@
 /** Kelp ramp, Leviathan orbit, and the plunge skill rail. */
 import { sensorReady } from '../physics/ball-body.js';
-import { buildPath, nearestS, samplePath, stepRampBall } from '../physics/ramp-path.js';
+import { buildPath, samplePath, stepRampBall } from '../physics/ramp-path.js';
 import { KELP_PTS, LOOP_PTS, PLUNGER, SKILL_PTS } from './table-layout.js';
 
 export function createRamps() {
@@ -15,14 +15,12 @@ export function createRamps() {
     const p = samplePath(skill.path, s);
     skill.drops.push({ s, x: p.x, y: p.y + 18, max: caps[i], lane: lanes[i] });
   }
-  const loopBack = nearestS(loop.path, 72, 360);
   return {
     list: [kelp, loop, skill],
     kelp, loop, skill,
     entries: [
-      { ramp: kelp, x: 134, y: 368, r: 30, nx: -0.45, ny: -0.89, s: 8, dir: 1 },
-      { ramp: loop, x: 400, y: 406, r: 32, nx: 0.2, ny: -0.98, s: 6, dir: 1 },
-      { ramp: loop, x: 70, y: 378, r: 30, nx: 0.05, ny: -1, s: loopBack, dir: -1 },
+      { ramp: kelp, x: 150, y: 368, r: 40, nx: -0.28, ny: -0.96, s: 8, dir: 1 },
+      { ramp: loop, x: 328, y: 500, r: 28, nx: 0.32, ny: -0.95, s: 6, dir: 1 },
     ],
   };
 }

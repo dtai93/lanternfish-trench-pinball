@@ -12,7 +12,7 @@ export function saucerPull(ball, dt) {
   ball.vx += (dx / d) * pull;
   ball.vy += (dy / d) * pull;
   const speed = Math.hypot(ball.vx, ball.vy);
-  if (d < 16 && speed < 460 && sensorReady(ball, 'saucer', 0.4)) {
+  if (d < 18 && (speed < 520 || d < 12) && sensorReady(ball, 'saucer', 0.4)) {
     ball.captured = 'saucer';
     ball.capT = 1.2;
     ball.vx = 0;

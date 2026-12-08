@@ -1,19 +1,21 @@
-/** Fixed-step accumulator. `step` runs at `hz`; `draw` receives the leftover fraction. */
-export function startLoop(step, draw, hz = 240) {
+/** Fixed-step accumulator. `speed` multiplies game time for test runs only. */
+export function startLoop(step, draw, hz = 240, speed = 1) {
   const dt = 1 / hz;
+  const rate = speed > 1 ? speed : 1;
+  const cap = Math.ceil(24 * rate);
   let acc = 0;
   let last = performance.now();
   let raf = 0;
   const frame = (now) => {
-    acc += Math.min(0.05, (now - last) / 1000);
+    acc += Math.min(0.05 * rate, ((now - last) / 1000) * rate);
     last = now;
     let n = 0;
-    while (acc >= dt && n < 24) {
+    while (acc >= dt && n < cap) {
       step(dt);
       acc -= dt;
       n++;
     }
-    if (n >= 24) acc = 0;
+    if (n >= cap) acc = 0;
     draw(acc / dt);
     raf = requestAnimationFrame(frame);
   };
