@@ -20,8 +20,9 @@ Open http://127.0.0.1:8080 . Click or press Enter to dive.
 | X / C / Up | Nudge left / right / up |
 | P | Pause |
 | M | Mute |
-| Mouse left / right button | Flippers |
-| Click | Start |
+| Mouse left / right button | Flippers (right button does not open a menu) |
+| Click | Start, only from the title or game-over screen |
+| V | Follow camera. The default view is the full table |
 
 Flipper buttons also change the lit D-I-V lane. Plunge into the lit lane for a skill shot.
 
@@ -32,6 +33,8 @@ Five dive missions, a depth ladder (200 m to 11,000 m), pearl drop targets that 
 ## Screenshots
 
 `node tools/capture-shots.mjs` serves `game/`, opens headless Chrome, and writes four 1280×800 JPEGs from deterministic `?shot=` scenes. Chrome is `CHROME` or `C:\Program Files\Google\Chrome\Application\chrome.exe`.
+
+playtest: 3 seeds x 5 min, 0 leaks, 0 stuck, 9 ramps (`node tools/playtest.mjs`).
 
 ## Hand-in
 
