@@ -41,22 +41,22 @@ export function drawJackpot(ctx, game) {
   const word = call.word || 'JACKPOT!';
   const value = formatScore(call.value || 0);
   ctx.save();
-  ctx.translate(260, 58);
-  ctx.scale(0.84 + 0.16 * pop, 0.84 + 0.16 * pop);
+  ctx.translate(260, 42);
+  ctx.scale(0.92 + 0.08 * pop, 0.92 + 0.08 * pop);
   ctx.globalAlpha = Math.max(0, Math.min(1, left * 1.35));
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  let size = 60;
+  let size = 42;
   ctx.font = `900 ${size}px ${FONT_BLACK}`;
-  while (size > 40 && ctx.measureText(word).width > 470) {
-    size -= 4;
+  while (size > 30 && ctx.measureText(word).width > 360) {
+    size -= 2;
     ctx.font = `900 ${size}px ${FONT_BLACK}`;
   }
   const wordW = ctx.measureText(word).width;
-  ctx.font = `900 32px ${FONT_BLACK}`;
+  ctx.font = `900 20px ${FONT_BLACK}`;
   const valueW = ctx.measureText(value).width;
-  const plateW = Math.max(wordW, valueW) + 48;
-  const plateH = size + 46;
+  const plateW = Math.max(wordW, valueW) + 36;
+  const plateH = size + 30;
   roundRect(ctx, -plateW / 2, -plateH / 2, plateW, plateH, 14);
   ctx.fillStyle = 'rgba(8, 6, 4, 0.82)';
   ctx.fill();
@@ -64,19 +64,19 @@ export function drawJackpot(ctx, game) {
   ctx.strokeStyle = COLOR.amber;
   ctx.stroke();
   ctx.font = `900 ${size}px ${FONT_BLACK}`;
-  ctx.lineWidth = 8;
+  ctx.lineWidth = 6;
   ctx.strokeStyle = '#3a1c04';
   ctx.shadowColor = '#ffb547';
-  ctx.shadowBlur = 22;
-  ctx.strokeText(word, 0, -8);
-  ctx.fillStyle = '#ffe08a';
-  ctx.fillText(word, 0, -8);
   ctx.shadowBlur = 10;
-  ctx.font = `900 32px ${FONT_BLACK}`;
-  ctx.lineWidth = 5;
-  ctx.strokeText(value, 0, size * 0.42);
+  ctx.strokeText(word, 0, -6);
+  ctx.fillStyle = '#ffe08a';
+  ctx.fillText(word, 0, -6);
+  ctx.shadowBlur = 6;
+  ctx.font = `900 20px ${FONT_BLACK}`;
+  ctx.lineWidth = 4;
+  ctx.strokeText(value, 0, size * 0.38);
   ctx.fillStyle = '#fff6df';
-  ctx.fillText(value, 0, size * 0.42);
+  ctx.fillText(value, 0, size * 0.38);
   ctx.restore();
 }
 

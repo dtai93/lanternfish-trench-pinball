@@ -31,7 +31,7 @@ export const BUMPER_SPEC = [
 ];
 
 export const SAUCER = { x: 258, y: 424, r: 20 };
-export const SPINNER = { x: 158, y: 400 };
+export const SPINNER = { x: 198, y: 368 };
 export const PLUNGER = { x: 488, restY: 714, laneL: 468, laneR: 508, gateY: 176 };
 
 export const LANES = [
@@ -40,32 +40,49 @@ export const LANES = [
   { id: 'V', x: 304, y: 124, lane: 2 },
 ];
 
-/** Column on the left base shot. Kelp passes left of it; the saucer shot passes right. */
-export const PEARL_SPEC = [0, 1, 2, 3, 4].map((i) => ({
-  x: 236,
-  y: 548 - i * 20,
-  w: 10,
-  h: 22,
-  ang: 0.08,
-  letter: 'PEARL'[4 - i],
-}));
+/**
+ * Five drop targets in one tilted row on the right of mid-table.
+ * The row faces the left flipper (about 29°). Index 0 is the leftmost face.
+ */
+const PEARL_ANG = -0.5;
+const pearlAx = Math.cos(PEARL_ANG);
+const pearlAy = Math.sin(PEARL_ANG);
+export const PEARL_SPEC = [0, 1, 2, 3, 4].map((i) => {
+  const t = (i - 2) * 26;
+  return {
+    x: Math.round(280 + t * pearlAx),
+    y: Math.round(492 + t * pearlAy),
+    w: 22,
+    h: 30,
+    ang: PEARL_ANG,
+    letter: 'PEARL'[i],
+  };
+});
 
-/** Standups on the right-flipper base line, above the loop mouth. */
+/** Standups above the pearl row, clear of both ramp plastics. */
 export const ANGLER_SPEC = [
-  { x: 288, y: 430, w: 16, h: 26, ang: -0.12 },
-  { x: 294, y: 368, w: 16, h: 26, ang: -0.12 },
+  { x: 336, y: 408, w: 16, h: 26, ang: 0.18 },
+  { x: 358, y: 360, w: 16, h: 26, ang: 0.22 },
 ];
 
-/** Kelp climbs the outer left. Leviathan starts on the right and crosses the top. */
+/**
+ * Kelp climbs from a left-centre mouth, hugs the left wall and the top-left
+ * arch, then a wire habitrail (after the crest) feeds the left inlane.
+ * Leviathan climbs the right wall over the top-right arch, then a wire
+ * habitrail feeds the right inlane. Both stay off the centre toys.
+ * Crest is point index 7. Ramp plastics are about 37 units wide.
+ */
 export const KELP_PTS = [
-  [148, 362], [110, 280], [78, 196], [98, 118], [156, 96],
-  [118, 150], [78, 230], [74, 330], [96, 450], [124, 570],
+  [156, 500], [132, 430], [104, 350], [80, 270], [78, 200], [104, 140], [142, 96], [176, 80],
+  [150, 118], [126, 190], [136, 280], [164, 370], [192, 460], [198, 540], [180, 604],
 ];
 
 export const LOOP_PTS = [
-  [332, 496], [362, 420], [398, 330], [404, 246], [360, 168],
-  [286, 118], [220, 150], [200, 240], [230, 340], [250, 460], [246, 560],
+  [372, 525], [404, 460], [430, 380], [438, 300], [422, 220], [392, 165], [356, 128], [332, 104],
+  [358, 148], [384, 220], [392, 310], [370, 410], [348, 500], [332, 575], [324, 608],
 ];
+
+export const RAMP_CREST = 7;
 
 export const SKILL_PTS = [
   [488, 162], [430, 118], [360, 86], [280, 76], [200, 108], [156, 156],
@@ -95,10 +112,8 @@ export const SEGMENTS = [
   seg(202, 96, 202, 152, 'wood', 4, 'guide'),
   seg(272, 96, 272, 152, 'wood', 4, 'guide'),
   seg(338, 100, 338, 156, 'wood', 4, 'guide'),
-  seg(150, 446, 96, 360, 'metal', 4, 'scoop'),
-  seg(96, 360, 78, 286, 'metal', 4, 'scoop'),
-  seg(350, 450, 408, 360, 'metal', 4, 'scoop'),
-  seg(408, 360, 424, 280, 'metal', 4, 'scoop'),
+  seg(204, 548, 178, 478, 'metal', 4, 'scoop'),
+  seg(330, 568, 358, 508, 'metal', 4, 'scoop'),
   seg(70, 608, 82, 786, 'wood', 5, 'guide'),
   seg(430, 608, 418, 786, 'wood', 5, 'guide'),
   seg(L[0][0], L[0][1], L[2][0], L[2][1], 'rubber', 7, 'sling-l'),
@@ -127,11 +142,11 @@ export const POSTS = [
 ];
 
 export const INSERTS = [
-  { id: 'kelp', x: 196, y: 428, label: 'KELP', kind: 'arrow', r: 12, rot: -2.25 },
-  { id: 'loop', x: 368, y: 536, label: 'LOOP', kind: 'arrow', r: 12, rot: -2.4 },
-  { id: 'wreck', x: 348, y: 456, label: 'WRECK', kind: 'arrow', r: 11, rot: Math.PI },
-  { id: 'angler', x: 348, y: 392, label: 'ANGLER', kind: 'arrow', r: 11, rot: Math.PI },
-  { id: 'pearl', x: 172, y: 528, label: 'PEARL', kind: 'arrow', r: 11, rot: -0.45 },
+  { id: 'kelp', x: 230, y: 392, label: 'KELP', kind: 'arrow', r: 11, rot: -2.35 },
+  { id: 'loop', x: 318, y: 548, label: 'LOOP', kind: 'arrow', r: 11, rot: -0.7 },
+  { id: 'wreck', x: 188, y: 430, label: 'WRECK', kind: 'arrow', r: 11, rot: 0.05 },
+  { id: 'angler', x: 308, y: 348, label: 'ANGLER', kind: 'arrow', r: 11, rot: 0.35 },
+  { id: 'pearl', x: 214, y: 548, label: 'PEARL', kind: 'arrow', r: 11, rot: -0.4 },
   { id: 'd', x: 168, y: 142, label: 'D', kind: 'round', r: 14 },
   { id: 'i', x: 236, y: 134, label: 'I', kind: 'round', r: 14 },
   { id: 'v', x: 304, y: 142, label: 'V', kind: 'round', r: 14 },
@@ -153,8 +168,8 @@ export const INSERTS = [
   { id: 'extra', x: 176, y: 588, label: 'EXTRA BALL', kind: 'round', r: 11 },
   { id: 'again', x: 286, y: 598, label: 'SHOOT AGAIN', kind: 'round', r: 11 },
   { id: 'kick', x: 56, y: 688, label: 'KICKBACK', kind: 'round', r: 11 },
-  { id: 'jack', x: 148, y: 168, label: 'JACKPOT', kind: 'round', r: 10 },
-  { id: 'super', x: 368, y: 158, label: 'SUPER', kind: 'round', r: 10 },
+  { id: 'jack', x: 100, y: 548, label: 'JACKPOT', kind: 'round', r: 10, cap: 'above' },
+  { id: 'super', x: 436, y: 578, label: 'SUPER', kind: 'round', r: 10, cap: 'above' },
   { id: 'in-l', x: 176, y: 620, label: '', kind: 'lane', r: 7 },
   { id: 'in-r', x: 324, y: 620, label: '', kind: 'lane', r: 7 },
   { id: 'out-l', x: 52, y: 710, label: 'OUT', kind: 'lane', r: 10 },

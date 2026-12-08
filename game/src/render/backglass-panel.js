@@ -71,15 +71,16 @@ function drawDepth(ctx, x, y, w, h, game) {
   ctx.textBaseline = 'alphabetic';
   ctx.font = `700 13px ${FONT}`;
   ctx.fillStyle = COLOR.cyan;
-  ctx.fillText('DEPTH', x, y);
-  ctx.textAlign = 'right';
+  const cap = 'DEPTH';
+  ctx.fillText(cap, x, y);
+  const capW = ctx.measureText(cap).width;
   ctx.font = `900 20px ${FONT_BLACK}`;
   ctx.fillStyle = COLOR.white;
-  ctx.fillText(`${formatScore(Math.round(game.depthM))} m`, x + w - 36, y);
+  ctx.fillText(`${formatScore(Math.round(game.depthM))} m`, x + capW + 8, y);
 
-  const top = y + 22;
+  const top = y + 18;
   const barX = x + w - 22;
-  const barH = Math.max(70, h - 8);
+  const barH = Math.max(96, h - 10);
   roundRect(ctx, barX, top, 16, barH, 8);
   ctx.fillStyle = 'rgba(4, 10, 24, 0.85)';
   ctx.fill();
@@ -103,11 +104,13 @@ function drawDepth(ctx, x, y, w, h, game) {
   ctx.stroke();
 
   ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  const last = ZONES.length - 1;
   for (let i = 0; i < ZONES.length; i++) {
-    const zy = top + barH - (ZONES[i].depth / 11000) * barH;
-    ctx.font = `700 ${i === zone ? 14 : 13}px ${FONT}`;
-    ctx.fillStyle = i === zone ? ZONES[i].tint : 'rgba(186, 220, 236, 0.72)';
-    ctx.fillText(ZONES[i].name.toUpperCase(), barX - 10, zy + 4);
+    const zy = top + barH - (i / last) * barH;
+    ctx.font = `700 ${i === zone ? 14 : 12}px ${FONT}`;
+    ctx.fillStyle = i === zone ? ZONES[i].tint : 'rgba(186, 220, 236, 0.78)';
+    ctx.fillText(ZONES[i].name.toUpperCase(), barX - 12, zy);
   }
 }
 

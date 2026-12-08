@@ -103,10 +103,17 @@ export function drawInserts(ctx, lamps) {
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(2,6,16,0.92)';
     ctx.fillStyle = hot ? '#f7fdff' : '#d5eef4';
-    if (lamp.id === 'kick') {
+    const place = lamp.cap || (lamp.id === 'kick' ? 'right' : 'below');
+    if (place === 'right') {
       ctx.textAlign = 'left';
       ctx.strokeText(caption, lamp.x + lamp.r + 4, lamp.y);
       ctx.fillText(caption, lamp.x + lamp.r + 4, lamp.y);
+    } else if (place === 'above') {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      const ly = lamp.y - lamp.r - 3;
+      ctx.strokeText(caption, lamp.x, ly);
+      ctx.fillText(caption, lamp.x, ly);
     } else {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
@@ -159,8 +166,8 @@ function drawMissionRing(ctx, on) {
   ctx.beginPath();
   ctx.arc(SAUCER.x, SAUCER.y, 38, 0, Math.PI * 2);
   ctx.stroke();
-  const lx = SAUCER.x - 78;
-  const ly = SAUCER.y + 36;
+  const lx = SAUCER.x;
+  const ly = SAUCER.y - 78;
   ctx.font = `900 13px ${FONT_BLACK}`;
   const tw = ctx.measureText('MISSION').width;
   ctx.fillStyle = 'rgba(4, 8, 18, 0.88)';

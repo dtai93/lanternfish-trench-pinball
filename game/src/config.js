@@ -6,7 +6,7 @@ export const TABLE_X = 392;
 export const TABLE_W = 520;
 export const TABLE_H = 800;
 
-export const BALL_R = 10;
+export const BALL_R = 11;
 export const GRAVITY = 980;
 export const ROLL_DRAG = 26;
 export const MAX_SPEED = 1680;

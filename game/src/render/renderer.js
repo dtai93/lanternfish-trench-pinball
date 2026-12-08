@@ -284,29 +284,30 @@ function drawSaucer(ctx, game) {
 function drawPearls(ctx, pearls) {
   for (let i = 0; i < pearls.length; i++) {
     const p = pearls[i];
-    const w = 16;
-    const h = 20;
+    const w = p.w || 22;
+    const h = p.h || 30;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.ang || 0);
-    if (!p.up) {
-      ctx.fillStyle = 'rgba(4, 8, 16, 0.92)';
-      ctx.fillRect(-w / 2, -h / 2, w, h);
-      ctx.strokeStyle = 'rgba(255, 181, 71, 0.4)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(-w / 2, -h / 2, w, h);
-    } else {
+    roundRect(ctx, -w / 2 - 1, -h / 2 - 1, w + 2, h + 2, 3);
+    ctx.fillStyle = 'rgba(3, 6, 14, 0.94)';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255, 186, 110, 0.45)';
+    ctx.stroke();
+    if (p.up) {
       const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
-      g.addColorStop(0, '#ffe6c2');
+      g.addColorStop(0, '#ffe7c4');
       g.addColorStop(0.45, '#ffb15a');
       g.addColorStop(1, '#a85a28');
+      roundRect(ctx, -w / 2, -h / 2, w, h, 3);
       ctx.fillStyle = g;
-      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = p.flash > 0.2 ? '#fff' : '#ffd27a';
-      ctx.strokeRect(-w / 2, -h / 2, w, h);
+      ctx.strokeStyle = p.flash > 0.2 ? '#fff' : '#ffe1a4';
+      ctx.stroke();
       ctx.fillStyle = '#3a1808';
-      ctx.font = `900 14px ${FONT_BLACK}`;
+      ctx.font = `900 16px ${FONT_BLACK}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(p.letter || '', 0, 1);

@@ -301,18 +301,7 @@ function drawDrain(ctx) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COLOR.danger;
-  ctx.fillText('DRAIN', 260, 768);
-  ctx.restore();
-  ctx.save();
-  ctx.font = `900 14px ${FONT_BLACK}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const name = 'LANTERNFISH';
-  const tw = ctx.measureText(name).width;
-  ctx.fillStyle = 'rgba(6, 8, 16, 0.82)';
-  ctx.fillRect(260 - tw / 2 - 8, 778, tw + 16, 20);
-  ctx.fillStyle = COLOR.amber;
-  ctx.fillText(name, 260, 788);
+  ctx.fillText('DRAIN', 260, 742);
   ctx.restore();
 }
 
@@ -358,49 +347,50 @@ function wire(ctx, x1, y1, x2, y2) {
 }
 
 function fillSling(ctx, pts, cap) {
+  ctx.save();
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
   ctx.lineTo(pts[1][0], pts[1][1]);
   ctx.lineTo(pts[2][0], pts[2][1]);
   ctx.closePath();
-  const g = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[2][0], pts[2][1]);
-  g.addColorStop(0, cap);
-  g.addColorStop(0.55, '#16344a');
-  g.addColorStop(1, '#0c1c2c');
+  const g = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
+  g.addColorStop(0, rgba(cap, 0.62));
+  g.addColorStop(0.45, rgba(cap, 0.28));
+  g.addColorStop(1, 'rgba(214, 248, 255, 0.24)');
   ctx.fillStyle = g;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-  ctx.lineWidth = 2;
+  ctx.save();
+  ctx.shadowColor = cap;
+  ctx.shadowBlur = 16;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = rgba(cap, 0.95);
   ctx.stroke();
-  ctx.strokeStyle = '#1a0c10';
-  ctx.lineWidth = 9;
+  ctx.restore();
   ctx.lineCap = 'round';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 6.5;
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
   ctx.lineTo(pts[2][0], pts[2][1]);
   ctx.stroke();
-  ctx.strokeStyle = cap;
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(pts[0][0], pts[0][1] - 3);
-  ctx.lineTo(pts[2][0], pts[2][1] - 3);
+  ctx.strokeStyle = rgba(cap, 0.9);
+  ctx.lineWidth = 2;
   ctx.stroke();
   for (let i = 0; i < 3; i++) {
     ctx.beginPath();
-    ctx.arc(pts[i][0], pts[i][1], i === 0 ? 10 : 7, 0, Math.PI * 2);
-    ctx.fillStyle = '#d5e2ea';
+    ctx.arc(pts[i][0], pts[i][1], i === 0 ? 9 : 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4fbff';
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#1a2834';
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(pts[i][0] - 2, pts[i][1] - 2, 2.4, 0, Math.PI * 2);
+    ctx.arc(pts[i][0] - 2, pts[i][1] - 2, 2.2, 0, Math.PI * 2);
     ctx.fillStyle = cap;
     ctx.fill();
   }
+  ctx.restore();
 }
 
 function traceOutline(ctx) {
@@ -445,13 +435,18 @@ function drawApron(ctx) {
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
   ctx.strokeStyle = 'rgba(2, 6, 16, 0.9)';
-  ctx.font = `900 13px ${FONT_BLACK}`;
+  ctx.font = `900 12px ${FONT_BLACK}`;
   ctx.fillStyle = '#f4fbff';
   ctx.textAlign = 'left';
-  ctx.strokeText('3 LOCKS = MULTIBALL', 16, 770);
-  ctx.fillText('3 LOCKS = MULTIBALL', 16, 770);
+  ctx.strokeText('3 LOCKS = MULTIBALL', 12, 787);
+  ctx.fillText('3 LOCKS = MULTIBALL', 12, 787);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = COLOR.amber;
+  ctx.strokeText('LANTERNFISH', 260, 787);
+  ctx.fillText('LANTERNFISH', 260, 787);
+  ctx.fillStyle = '#f4fbff';
   ctx.textAlign = 'right';
-  ctx.strokeText('11 KM = WIZARD', 456, 770);
-  ctx.fillText('11 KM = WIZARD', 456, 770);
+  ctx.strokeText('11 KM = WIZARD', 508, 787);
+  ctx.fillText('11 KM = WIZARD', 508, 787);
   ctx.restore();
 }

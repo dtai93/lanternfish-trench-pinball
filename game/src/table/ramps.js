@@ -1,12 +1,12 @@
 /** Kelp ramp, Leviathan orbit, and the plunge skill rail. */
 import { sensorReady } from '../physics/ball-body.js';
 import { buildPath, samplePath, stepRampBall } from '../physics/ramp-path.js';
-import { KELP_PTS, LOOP_PTS, PLUNGER, SKILL_PTS } from './table-layout.js';
+import { KELP_PTS, LOOP_PTS, PLUNGER, RAMP_CREST, SKILL_PTS } from './table-layout.js';
 
 export function createRamps() {
-  const kelp = { id: 'kelp', path: buildPath(KELP_PTS), slope: 0.78, drops: null };
-  const loop = { id: 'loop', path: buildPath(LOOP_PTS), slope: 0.55, drops: null };
-  const skill = { id: 'skill', path: buildPath(SKILL_PTS), slope: 0.35, drops: [] };
+  const kelp = makeShot('kelp', KELP_PTS, 0.64, 'KELP RAMP', 124, 478);
+  const loop = makeShot('loop', LOOP_PTS, 0.5, 'LEVIATHAN', 300, 300);
+  const skill = { id: 'skill', path: buildPath(SKILL_PTS), slope: 0.35, drops: [], wireAt: 0 };
   const marks = [0.34, 0.62, 0.96];
   const lanes = [2, 1, 0];
   const caps = [560, 980, 4000];
@@ -19,10 +19,29 @@ export function createRamps() {
     list: [kelp, loop, skill],
     kelp, loop, skill,
     entries: [
-      { ramp: kelp, x: 150, y: 368, r: 40, nx: -0.28, ny: -0.96, s: 8, dir: 1 },
-      { ramp: loop, x: 328, y: 500, r: 28, nx: 0.32, ny: -0.95, s: 6, dir: 1 },
+      mouth(kelp, 18, 42),
+      mouth(loop, 18, 36),
     ],
   };
+}
+
+function makeShot(id, points, slope, text, labelX, labelY) {
+  const path = buildPath(points);
+  const crest = path.seg[RAMP_CREST - 1];
+  return {
+    id,
+    path,
+    slope,
+    drops: null,
+    wireAt: crest.start + crest.len,
+    label: { text, x: labelX, y: labelY },
+  };
+}
+
+/** Capture a ball already travelling along the mouth tangent. */
+function mouth(ramp, s, r) {
+  const p = samplePath(ramp.path, s);
+  return { ramp, x: p.x, y: p.y, r, nx: p.tx, ny: p.ty, s, dir: 1 };
 }
 
 export function tryEnterRamps(ball, ramps) {

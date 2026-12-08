@@ -51,24 +51,23 @@ function applyCover(game, world, controls) {
     callout: { word: 'JACKPOT!', value: 2750000, age: 0.2, life: 30 },
   });
   game.follow = false;
-  const loop = world.ramps.loop;
-  putOnRamp(world, loop, loop.path.length * 0.22, 640, 'loop');
-  const fly = world.addBall(338, 230, -380, -20);
+  const kelp = world.ramps.kelp;
+  putOnRamp(world, kelp, kelp.wireAt * 0.55, 560, 'rider');
+  const fly = world.addBall(308, 258, 10, 70);
   fly.role = 'fly';
-  fly.trail = [{ x: 302, y: 214 }, { x: 316, y: 220 }, { x: 328, y: 226 }];
+  fly.trail = [{ x: 300, y: 228 }, { x: 302, y: 240 }, { x: 306, y: 250 }];
   const right = world.flippers[1];
   right.angle = right.up;
   right.omega = 0;
   controls.demo.right = true;
-  const near = world.addBall(316, 656, 0, 40);
+  const seat = cradlePoint(right);
+  const near = world.addBall(seat.x, seat.y, 0, 0);
   near.role = 'cradle';
   for (let i = 0; i < world.bumpers.length; i++) {
-    world.bumpers[i].flash = 1;
-    world.bumpers[i].pulse = 1;
+    world.bumpers[i].flash = i === 2 ? 1 : 0.45;
+    world.bumpers[i].pulse = i === 2 ? 1 : 0.3;
   }
-  game.particles.burst(302, 214, '#ff3fd8', 16, 240, game.rng);
-  game.particles.burst(302, 214, '#ffffff', 8, 120, game.rng);
-  game.particles.bubbles(302, 214, 5, game.rng);
+  sprayBumper(game);
 }
 
 function finalizeCover(game, world) {
@@ -80,41 +79,43 @@ function finalizeCover(game, world) {
     banner: '', bannerT: 0, time: 1.7, mode: 'play', follow: false,
     callout: { word: 'JACKPOT!', value: 2750000, age: 0.2, life: 30 },
   });
-  let loopBall = world.balls.find((b) => b.role === 'loop');
-  putOnRamp(world, world.ramps.loop, world.ramps.loop.path.length * 0.22, 580, 'loop', loopBall);
+  const kelp = world.ramps.kelp;
+  let rider = world.balls.find((b) => b.role === 'rider');
+  putOnRamp(world, kelp, kelp.wireAt * 0.55, 520, 'rider', rider);
   for (let i = 0; i < world.bumpers.length; i++) {
-    world.bumpers[i].flash = 0.95;
-    world.bumpers[i].pulse = 0.72;
+    world.bumpers[i].flash = i === 2 ? 0.95 : 0.35;
+    world.bumpers[i].pulse = i === 2 ? 0.8 : 0.2;
   }
   const right = world.flippers[1];
   right.angle = right.up;
   right.omega = 0;
-  const cradle = world.balls.find((b) => b.role === 'cradle');
-  if (cradle) {
-    cradle.x = 316;
-    cradle.y = 656;
-    cradle.vx = 0;
-    cradle.vy = 0;
-    cradle.captured = null;
-    cradle.ramp = null;
-    cradle.alive = true;
-  }
-  const fly = world.balls.find((b) => b.role === 'fly');
-  if (fly) {
-    fly.x = 334;
-    fly.y = 232;
-    fly.vx = 160;
-    fly.vy = -30;
-    fly.captured = null;
-    fly.ramp = null;
-    fly.alive = true;
-    fly.trail = [{ x: 302, y: 214 }, { x: 314, y: 220 }, { x: 324, y: 226 }];
-  }
+  const seat = cradlePoint(right);
+  let cradle = world.balls.find((b) => b.role === 'cradle');
+  if (!cradle) cradle = world.addBall(seat.x, seat.y, 0, 0);
+  cradle.x = seat.x;
+  cradle.y = seat.y;
+  cradle.vx = 0;
+  cradle.vy = 0;
+  cradle.captured = null;
+  cradle.ramp = null;
+  cradle.alive = true;
+  cradle.role = 'cradle';
+  cradle.trail = [];
+  let fly = world.balls.find((b) => b.role === 'fly');
+  if (!fly) fly = world.addBall(308, 258, 10, 70);
+  fly.x = 308;
+  fly.y = 258;
+  fly.vx = 16;
+  fly.vy = 80;
+  fly.captured = null;
+  fly.ramp = null;
+  fly.alive = true;
+  fly.role = 'fly';
+  fly.trail = [{ x: 300, y: 228 }, { x: 302, y: 240 }, { x: 306, y: 250 }];
   game.particles.list.length = 0;
-  game.particles.burst(302, 214, '#ff3fd8', 14, 200, game.rng);
-  game.particles.burst(302, 214, '#fff4c8', 8, 90, game.rng);
+  sprayBumper(game);
   game.popups.length = 0;
-  game.popups.push({ x: 430, y: 300, text: 'COMBO x3', life: 9, age: 0, size: 26, color: '#ff3fd8' });
+  game.popups.push({ x: 420, y: 640, text: 'COMBO x3', life: 9, age: 0, size: 20, color: '#ff3fd8' });
 }
 
 function applyRamps(game, world) {
@@ -128,7 +129,7 @@ function applyRamps(game, world) {
   for (let i = 0; i < 3; i++) world.pearls[i].up = false;
   world.spinner.vel = 18;
   world.spinner.angle = 0.7;
-  putOnRamp(world, world.ramps.kelp, 18, 480, 'kelp');
+  putOnRamp(world, world.ramps.kelp, world.ramps.kelp.wireAt * 0.42, 480, 'kelp');
   world.anglers[0].lit = true;
 }
 
@@ -142,10 +143,10 @@ function finalizeRamps(game, world) {
   for (let i = 0; i < world.pearls.length; i++) world.pearls[i].up = i >= 3;
   world.spinner.vel = 16;
   let ball = world.balls.find((b) => b.role === 'kelp');
-  putOnRamp(world, world.ramps.kelp, 18, 480, 'kelp', ball);
+  putOnRamp(world, world.ramps.kelp, world.ramps.kelp.wireAt * 0.42, 480, 'kelp', ball);
   game.popups.length = 0;
   game.popups.push({
-    x: 300, y: 520, text: 'KELP RAMP +60,000', life: 9, age: 0, size: 26, color: '#ffb547',
+    x: 300, y: 250, text: 'KELP RAMP +60,000', life: 9, age: 0, size: 24, color: '#ffb547',
   });
 }
 
@@ -213,6 +214,36 @@ function stamp(game, values) {
   if (values.divGot) game.divGot = values.divGot.slice();
 }
 
+function cradlePoint(flipper) {
+  const a = flipper.angle;
+  let nx = -Math.sin(a);
+  let ny = Math.cos(a);
+  if (ny > 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const t = 0.42;
+  const px = flipper.x + Math.cos(a) * flipper.len * t;
+  const py = flipper.y + Math.sin(a) * flipper.len * t;
+  const gap = flipper.thick * 0.5 + 12;
+  return { x: px + nx * gap, y: py + ny * gap };
+}
+
+/** Sparks already spread, so a still frame reads as a bumper hit. */
+function sprayBumper(game) {
+  const spots = [
+    [292, 242, '#ff3fd8', 3.2], [314, 244, '#ffffff', 2.2], [302, 252, '#ffd2f6', 2.6],
+    [284, 236, '#ff3fd8', 2.4], [320, 236, '#fff4c8', 2.4], [308, 248, '#ff9ae4', 2.1],
+    [296, 232, '#ffffff', 1.8], [318, 252, '#ff3fd8', 2.6],
+  ];
+  for (let i = 0; i < spots.length; i++) {
+    const s = spots[i];
+    game.particles.list.push({
+      kind: 'spark', x: s[0], y: s[1], vx: 0, vy: 0, life: 1, age: 0.04, color: s[2], size: s[3],
+    });
+  }
+}
+
 function putOnRamp(world, ramp, s, sd, role, existing) {
   const p = samplePath(ramp.path, s);
   const ball = existing || world.addBall(p.x, p.y, p.tx * sd, p.ty * sd);
@@ -274,14 +305,24 @@ export function runProbe(game, world) {
   else notes.push(`ok flipper y=${flip.y.toFixed(1)} x=${flip.x.toFixed(1)}`);
 
   world.clearBalls();
-  const ramp = world.addBall(156, 400, -180, -640);
+  const kelpIn = feed(world, world.ramps.entries[0]);
   let entered = false;
   for (let i = 0; i < 200; i++) {
     world.step(1 / 240, controls);
-    if (ramp.ramp === 'kelp') entered = true;
+    if (kelpIn.ramp === 'kelp') entered = true;
   }
-  if (!entered) notes.push(`FAIL kelp ${ramp.x.toFixed(0)},${ramp.y.toFixed(0)} ramp=${ramp.ramp || '-'}`);
+  if (!entered) notes.push(`FAIL kelp ${kelpIn.x.toFixed(0)},${kelpIn.y.toFixed(0)} ramp=${kelpIn.ramp || '-'}`);
   else notes.push('ok kelp');
+
+  world.clearBalls();
+  const loopIn = feed(world, world.ramps.entries[1]);
+  let looped = false;
+  for (let i = 0; i < 220; i++) {
+    world.step(1 / 240, controls);
+    if (loopIn.ramp === 'loop') looped = true;
+  }
+  if (!looped) notes.push(`FAIL loop ${loopIn.x.toFixed(0)},${loopIn.y.toFixed(0)} ramp=${loopIn.ramp || '-'}`);
+  else notes.push('ok loop');
 
   world.clearBalls();
   const cup = world.addBall(258, 348, 0, 70);
@@ -296,7 +337,7 @@ export function runProbe(game, world) {
   world.clearBalls();
   world.pearls.forEach((p) => { p.up = true; });
   const pearl = world.pearls[0];
-  const shot = world.addBall(pearl.x - 40, pearl.y, 720, 0);
+  const shot = world.addBall(pearl.x - 48, pearl.y + 16, 640, -180);
   let dropped = false;
   for (let i = 0; i < 160; i++) {
     world.step(1 / 240, controls);
@@ -306,4 +347,10 @@ export function runProbe(game, world) {
   else notes.push('ok pearl');
 
   return { ok: notes.every((n) => n.startsWith('ok')), notes };
+}
+
+function feed(world, entry) {
+  const x = entry.x - entry.nx * 70;
+  const y = entry.y - entry.ny * 70;
+  return world.addBall(x, y, entry.nx * 820, entry.ny * 820);
 }
